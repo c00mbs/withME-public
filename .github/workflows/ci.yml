@@ -1,0 +1,53 @@
+# GitHub Actions CI workflow for withME.
+# Runs release consistency checks, build, and test suite on push/PR.
+# A manual/weekly job verifies pretrained MiniLM transformer embeddings.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly real-model transformer verification (Mondays 06:00 UTC).
+    - cron: "0 6 * * 1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Release consistency check
+        run: npm run check:release
+      - name: Build
+        run: npm run build
+      - name: Test
+        # Sibling v1/v2/v3 migration tests skip cleanly when prior-version
+        # checkouts are not present alongside this repository.
+        run: node --test dist/test/*.test.js
+
+  transformer-real-model:
+    # Proves the REAL MiniLM path in CI. The main suite's transformer tests
+    # skip when the model is absent; this job downloads the hash-pinned model
+    # and runs the transformer tests against real weights.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save onnxruntime-node@^1.31.1
+      - name: Download MiniLM model (SHA-256 verified, fail closed)
+        run: npm run download-minilm
+      - name: Build
+        run: npm run build
+      - name: Run transformer tests against the real model
+        run: node --test dist/test/transformer.test.js
