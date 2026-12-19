@@ -1,0 +1,47 @@
+{
+  "bin": {
+    "withme": "dist/src/cli.js"
+  },
+  "description": "withME \u2014 Wherever I Travel, Have My Everything. Foundational user-owned memory for AI bots and assistants v4. Durable, encrypted, versioned, auditable, recoverable, syncable, shareable. Argon2id by default, cross-vault sharing with instant revocation via the sync server, persistent sync, local + pretrained ONNX MiniLM embeddings, calibrated identity recognition.",
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^5.9.3",
+    "onnxruntime-node": "^1.31.1"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "main": "dist/src/index.js",
+  "name": "withme",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint:types": "tsc -p tsconfig.json --noEmit",
+    "serve": "npm run build && node dist/src/cli.js serve",
+    "check:release": "node scripts/check-release.mjs",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "test:seed": "npm run build && node dist/examples/seed-demo.js",
+    "test:calibrate": "npm run build && node dist/examples/calibrate.js",
+    "download-minilm": "node scripts/download-minilm.mjs",
+    "test:transformer": "npm run build && node dist/examples/transformer-demo.js"
+  },
+  "type": "commonjs",
+  "types": "dist/src/index.d.ts",
+  "version": "4.4.0",
+  "dependencies": {
+    "argon2": "^0.41.1"
+  },
+  "peerDependenciesMeta": {
+    "onnxruntime-node": {
+      "optional": true
+    }
+  },
+  "peerDependencies": {
+    "onnxruntime-node": "^1.31.1"
+  },
+  "author": "Stephanie Coombs (https://github.com/c00mbs)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/c00mbs/withME.git"
+  }
+}
