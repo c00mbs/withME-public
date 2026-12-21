@@ -6,6 +6,7 @@
 // `{error: {code, message}}` with the HTTP status from SPEC §7.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { MemoryPackage } from "./api";
+import { ENROLL_PAGE_HTML } from "./enroll-page";
 import { MemoryPackageError } from "./types";
 
 const HTTP_STATUS: Record<string, number> = {
@@ -87,6 +88,24 @@ export function createHttpAdapter(opts: HttpAdapterOptions) {
 
     if (method === "GET" && path === "/health") {
       sendJson(res, 200, { ok: true, package: "withme", version: "4.5.0" });
+      return;
+    }
+
+    // Static enrollment page (no identity data; every action it takes goes
+    // through the authenticated endpoints below). No-store + strict CSP:
+    // inline script/style only, same-origin fetches only, never framed.
+    if (method === "GET" && path === "/enroll") {
+      res.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "content-length": Buffer.byteLength(ENROLL_PAGE_HTML),
+        "cache-control": "no-store",
+        "content-security-policy":
+          "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
+          "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff",
+      });
+      res.end(ENROLL_PAGE_HTML);
       return;
     }
 

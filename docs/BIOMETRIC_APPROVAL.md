@@ -150,3 +150,15 @@ await api("/v5/hey-its-me/complete", {
   after revoking, and treat old exports as stale.
 - **Lost device + lost passphrase is still lost.** Enroll a second device
   or keep a recovery kit (`docs/RECOVERY.md`) before you need it.
+
+## Enrollment page
+
+The HTTP adapter serves a self-contained enrollment page at `GET /enroll`
+(inline CSS/JS, zero external assets, token kept in memory only). It walks
+the full flow in the browser: unlock → enroll this device → list/revoke
+credentials → lock and run the "hey, it's me" approval test. It derives the
+RP ID and origin from `location`, so it must be hosted over HTTPS on the
+domain the passkey should belong to (localhost works for development);
+WebAuthn will refuse anything else, and the page says so instead of
+pretending. Serving the page grants nothing by itself — every action still
+goes through the authenticated endpoints above.

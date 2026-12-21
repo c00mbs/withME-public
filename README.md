@@ -181,6 +181,7 @@ npm run serve -- --path ./my.vault.db --port 0   # localhost only, ephemeral por
 | POST | `/v4/cross-vault/accept-via-sync` | Bearer | Accept a share, refusing channel-revoked ones |
 | POST | `/v4/recall-async` | Bearer | Async recall (transformer vector signal) |
 | GET | `/v4/transformer-status` | — | Transformer availability |
+| GET | `/enroll` | — | Self-contained device-enrollment page (static HTML; actions use the endpoints below) |
 | POST | `/v5/webauthn/register/begin` | Bearer | Begin passkey enrollment (live session) |
 | POST | `/v5/webauthn/register/complete` | Bearer | Complete passkey enrollment |
 | GET | `/v5/webauthn/credentials` | Bearer | List enrolled credentials (public keys) |
