@@ -78,12 +78,30 @@ await api("/v5/webauthn/register/complete", {
   },
 }, token);
 
-// Approval — show begin.context to the user BEFORE this call.
+// Approval — a fresh ceremony; do not reuse the registration options.
+// Show approval.context to the user BEFORE calling credentials.get().
+const approval = await api("/v5/hey-its-me/begin", {
+  handle, passphrase, rpId, expectedOrigins, context,
+});
 const assertion = await navigator.credentials.get({
   publicKey: {
-    ...begin.publicKey,
-    challenge: b64uToBuf(begin.publicKey.challenge),
-    allowCredentials: begin.publicKey.allowCredentials.map((c) => ({ ...c, id: b64uToBuf(c.id) })),
+    ...approval.publicKey,
+    challenge: b64uToBuf(approval.publicKey.challenge),
+    allowCredentials: approval.publicKey.allowCredentials.map((c) => ({ ...c, id: b64uToBuf(c.id) })),
+  },
+});
+await api("/v5/hey-its-me/complete", {
+  approvalId: approval.approvalId,
+  assertion: {
+    id: assertion.id, rawId: bufToB64u(assertion.rawId), type: assertion.type,
+    response: {
+      clientDataJSON: bufToB64u(assertion.response.clientDataJSON),
+      authenticatorData: bufToB64u(assertion.response.authenticatorData),
+      signature: bufToB64u(assertion.response.signature),
+      userHandle: assertion.response.userHandle
+        ? bufToB64u(assertion.response.userHandle)
+        : null,
+    },
   },
 });
 ```
@@ -96,7 +114,8 @@ const assertion = await navigator.credentials.get({
   flags, signature counter (rollback = possible cloned authenticator =
   refused), no trailing bytes.
 - Signature over `authenticatorData || SHA-256(clientDataJSON)` against the
-  enrolled public key. Algorithms: ES256, ES384, ES512, RS256, EdDSA.
+  enrolled public key. Registration advertises ES256, EdDSA, and RS256;
+  signature verification additionally supports ES384 and ES512.
 - Registration attestation: `none` (what withME requests) and packed
   **self**-attestation. Certificate-chain (`x5c`) attestation is refused
   honestly rather than half-validated.
