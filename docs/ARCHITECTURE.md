@@ -1,4 +1,4 @@
-# Architecture — Memory Package v4
+# Architecture — withME
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -69,14 +69,15 @@
 | `src/crypto.ts` | AES-GCM, Argon2id (default), PBKDF2 (recorded fallback), hashing, safe compare | `types` |
 | `src/store.ts` | SQLite schema v4, migrations, transactions + busy retry, audit log | `types` |
 | `src/migrate.ts` | `migrateVault()`, backup, downgrade guard, rollback | `store`, `types` |
-| `src/vault.ts` | Identities, unlock tokens, sessions, KDF migration, biometric factors | `crypto`, `store`, `types` |
+| `src/vault.ts` | Identities, unlock tokens, sessions, KDF migration, WebAuthn enrollment + hey-it's-me approval | `crypto`, `store`, `types` |
 | `src/memory.ts` | CRUD, versioning, forget, scopes, vector-aware recall | `crypto`, `store`, `vault`, `recall` |
 | `src/recall.ts` | Deterministic scoring, `detectHeyItsMe` (+detailed) | `types`, `identity` |
 | `src/vector.ts` | Opt-in vector scorer, cosine, toy embedder (tests) | `types` |
 | `src/identity.ts` | Identity traits, fingerprint, stability, recognition | `types`, `crypto` |
 | `src/sharing.ts` | Consent records, mirrors, revoke | `store`, `vault`, `memory` |
 | `src/sync.ts` | Sync envelopes, reference server (opaque storage) | `crypto`, `types` |
-| `src/biometric.ts` | Provider interface, stub provider, factor refs | `crypto`, `types` |
+| `src/biometric.ts` | Legacy provider interface + factor refs (additional factor only) | `crypto`, `types` |
+| `src/webauthn.ts` | WebAuthn/passkey verification: CBOR, COSE keys, assertion/attestation checks for biometric approval | `crypto`, `types` |
 | `src/workflow.ts` | Durable execution, retries, recovery | `crypto`, `store`, `types` |
 | `src/api.ts` | Facade: everything above | all of the above |
 | `src/http.ts` | HTTP/JSON adapter over the facade (+ `/v2/recognize`, `/v2/share`) | `api`, `types` |

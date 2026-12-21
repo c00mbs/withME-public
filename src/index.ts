@@ -1,4 +1,4 @@
-// Public entry point for memory-package v4.
+// Public entry point for withME.
 export { MemoryPackage, type MemoryPackageOptions } from "./api";
 export { Vault, DEFAULT_TOKEN_TTL_MINUTES, MIN_PASSPHRASE_LENGTH, passphraseStrength, METADATA_WARNING } from "./vault";
 export { MemoryStore } from "./memory";

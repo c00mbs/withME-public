@@ -1,6 +1,6 @@
 # Memory Package — Full Package v4 Specification
 
-**Package:** `memory-package` · **Version:** 4.5.0 · **Status:** v4, complete
+**Package:** `withme` · **Version:** 4.5.0 · **Status:** complete
 **Base:** v3.0.0, preserved in full. Every v1 invariant still holds and is still tested (40 v1 tests, all passing in v4).
 **Author context:** Built for Alex Mercer (first seed test user), Founder of Northstar (Your Career Record is a product within Northstar; Northstar name retired).
 **Scope decision (2026-11-16):** v1 is **for ALL from the start** — all users, all AI bots
@@ -521,7 +521,7 @@ Every error carries `{code, message}` and never includes values, passphrases, or
 ### 7.1 `MemoryPackage` facade
 
 ```typescript
-import { MemoryPackage } from "memory-package";
+import { MemoryPackage } from "withme";
 const pkg = new MemoryPackage({ path: "./my.vault.db" });
 const id  = pkg.createIdentity({ displayName: "Alex Mercer", handle: "alex", passphrase: "…" });
 const tok = pkg.unlock({ handle: "alex", passphrase: "…" });
@@ -720,7 +720,7 @@ hashes are different workflow versions and never share step state.
 ## 11c. Acceptance criteria (v4 — all must pass, in addition to §11, §11a and §11b)
 
 * [ ] `npm run build` succeeds with zero TypeScript errors (`strict`, `noUncheckedIndexedAccess`).
-* [ ] `npm test` passes: every test file green, no skips, no TODOs in tests (149 tests).
+* [ ] `npm test` passes: every test file green, no skips, no TODOs in tests (173 tests).
 * [ ] Transformer adapter: WordPiece tokenisation matches the MiniLM vocab
       ("my cat" → [101, 2026, 4937, 102]); mean-pool + L2 normalisation are
       unit-proven; with the real model loaded the embedding is 384-dim,
@@ -781,7 +781,7 @@ hashes are different workflow versions and never share step state.
 | 2 | Semantic/vector recall, opt-in | Done, pluggable scorer, default unchanged | `src/vector.ts`, `src/memory.ts`, `test/vector.test.ts` |
 | 3 | Cloud sync / hosted vault, E2E encrypted | Done, reference HTTP server + client, device register/revoke | `src/sync.ts`, `src/api.ts`, `test/sync.test.ts` |
 | 4 | Cross-user sharing, per-memory consent | Done, consent record + revoke deletes the mirror | `src/sharing.ts`, `test/sharing.test.ts` |
-| 5 | Biometric unlock, additional factor only | Done, provider interface + stub, never alone | `src/biometric.ts`, `src/vault.ts`, `test/biometric.test.ts` |
+| 5 | Biometric unlock, additional factor only | Done — real WebAuthn/passkey approval (v4.5), never alone | `src/webauthn.ts`, `src/vault.ts`, `test/webauthn.test.ts` |
 | 6 | Multi-writer concurrency | Done, WAL + busy retry + idempotency | `src/store.ts`, `test/concurrency.test.ts` |
 | 7 | Schema v2 migration tooling | Done, v1 → v2, backup, downgrade guard, rollback | `src/store.ts`, `src/migrate.ts`, `test/migrate.test.ts` |
 
@@ -915,7 +915,7 @@ v2 turns that into a tested, explainable signal (`src/identity.ts`):
 * **Downgrade guard.** A vault with `user_version > 2` is refused by both
   `new MemoryPackage()` and `migrateVault()` — never opened, never rewritten.
 * **Tooling.** `MemoryPackage.migrateVault(path)` / `migrateVault(path)` /
-  `getSchemaVersion(path)` in `src/migrate.ts`; CLI: `memory-package migrate --path <vault.db>`.
+  `getSchemaVersion(path)` in `src/migrate.ts`; CLI: `withme migrate --path <vault.db>`.
   `applyMigrations(db, list, version)` is the test hook for rollback proofs.
 * **Export compatibility.** v2 exports are version 2 (scope included);
   v1 exports (version 1) still import. Import conflict policies unchanged.
@@ -990,7 +990,7 @@ v2 turns that into a tested, explainable signal (`src/identity.ts`):
   executionId, def, input)`; HTTP keeps `/v1/workflows` reads.
 * **Calibration (v3).** `calibrateRecognition({ personas, seed })`
   (`src/calibration.ts`) and `npm run test:calibrate` / CLI
-  `memory-package calibrate`. Report: ROC table, FPR/FNR, recommended
+  `withme calibrate`. Report: ROC table, FPR/FNR, recommended
   threshold, per-kind separation contributions, Alex seed case.
 
 * **Transformer embeddings (v4).** `TransformerEmbeddingModel.load({ modelDir })`
@@ -1043,4 +1043,4 @@ v2 turns that into a tested, explainable signal (`src/identity.ts`):
 
 ---
 
-*End of SPEC v4.4.0. If a behaviour is not in this document, it is not in v4.*
+*End of SPEC v4.5.0. If a behaviour is not in this document, it is not in withME.*

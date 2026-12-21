@@ -333,7 +333,7 @@ export class MemorySyncServer {
     const url = new URL(req.url ?? "/", "http://localhost");
     const deviceId = String(req.headers["x-device-id"] ?? "");
     if (req.method === "GET" && url.pathname === "/health") {
-      sendJson(res, 200, { ok: true, package: "memory-package-sync", version: "4.5.0" });
+      sendJson(res, 200, { ok: true, package: "withme-sync", version: "4.5.0" });
       return;
     }
     if (req.method === "POST" && url.pathname === "/sync/revocations") {

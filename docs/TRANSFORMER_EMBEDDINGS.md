@@ -31,7 +31,7 @@ at runtime — only the script above fetches them, from Hugging Face.
 ## Use
 
 ```typescript
-import { MemoryPackage } from "memory-package";
+import { MemoryPackage } from "withme";
 
 const pkg = new MemoryPackage({ path: "./my.vault.db" });
 const tok = pkg.unlock({ handle: "alex", passphrase: "..." });

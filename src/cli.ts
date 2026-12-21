@@ -1,4 +1,4 @@
-// CLI for memory-package v4: serve, seed, migrate, calibrate.
+// CLI for withME: serve, mcp, seed, migrate, calibrate.
 // Usage:
 //   node dist/src/cli.js serve [--path <vault.db>] [--port <n>]
 //   node dist/src/cli.js seed  [--path <vault.db>] [--passphrase <p>]
@@ -19,8 +19,8 @@ async function main(): Promise<void> {
     const pkg = new MemoryPackage({ path });
     const adapter = createHttpAdapter({ pkg, port });
     const { host, port: actual } = await adapter.listen();
-    console.log(`memory-package v4 listening on http://${host}:${actual} (vault: ${path})`);
-    console.log("Endpoints: GET /health, POST /v1/identities, POST /v1/unlock, POST /v1/remember, GET /v1/recall");
+    console.log(`withME v4.5.0 listening on http://${host}:${actual} (vault: ${path})`);
+    console.log("Endpoints: GET /health, /v1 identities/unlock/remember/recall, /v5 webauthn + hey-its-me biometric approval");
     const shutdown = async () => {
       await adapter.close();
       pkg.close();
@@ -59,7 +59,7 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(result, null, 2));
     return;
   }
-  console.log("Usage:\n  memory-package serve [--path <vault.db>] [--port <n>]\n  memory-package mcp   [--path <vault.db>]  (prototype MCP adapter over stdio)\n  memory-package seed  [--path <vault.db>] [--passphrase <p>]\n  memory-package migrate [--path <vault.db>]\n  memory-package calibrate [--personas <n>] [--seed <n>]");
+  console.log("Usage:\n  withme serve [--path <vault.db>] [--port <n>]\n  withme mcp   [--path <vault.db>]  (prototype MCP adapter over stdio)\n  withme seed  [--path <vault.db>] [--passphrase <p>]\n  withme migrate [--path <vault.db>]\n  withme calibrate [--personas <n>] [--seed <n>]");
   process.exit(1);
 }
 

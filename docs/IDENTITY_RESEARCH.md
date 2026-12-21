@@ -132,7 +132,7 @@ consistent — not because the accounts leaked memory to each other.
 The v2 thresholds (0.5, ≥ 2 kinds) were calibrated on one user and one
 control. v3 runs the calibration harness (`src/calibration.ts`,
 `test/calibration.test.ts`, `npm run test:calibrate`,
-`memory-package calibrate`) on 24 synthetic personas — 2 sessions each,
+`withme calibrate`) on 24 synthetic personas — 2 sessions each,
 seeded PRNG (seed 20261116, deterministic) — plus Alex's
 three-account seed case. Measured results:
 

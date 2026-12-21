@@ -1,4 +1,4 @@
-// Transformer demo for memory-package v4: real pretrained MiniLM embeddings.
+// Transformer demo for withME: real pretrained MiniLM embeddings.
 // Run: npm run test:transformer [-- --model-dir <dir>]
 // Requires the model (npm run download-minilm) and the optional peer
 // dependency onnxruntime-node. Prints the same checks the test suite runs:
