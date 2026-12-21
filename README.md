@@ -26,7 +26,7 @@ ES256/384/512 + RS256 + EdDSA signatures, counter/clone checks). Credential
 public keys travel inside encrypted exports so the enrolled device still
 approves after import into a fresh account. See
 [`docs/BIOMETRIC_APPROVAL.md`](docs/BIOMETRIC_APPROVAL.md), including its
-honest limits. 173 tests pass locally (see CHANGELOG).
+honest limits. 173/173 tests pass, locally and in CI (see CHANGELOG).
 
 **v4.4.0** (2026-12-04, with subsequent public-showcase cleanup & integrity fixes)
 ships pretrained local ONNX MiniLM-L6-v2 transformer embeddings (optional),
@@ -94,7 +94,7 @@ See [`CHANGELOG.md`](CHANGELOG.md) for full release history.
 | Vector recall | `setVectorScorer(createKeywordVectorScorer("toy", embed))` + `recall(token, {useVector: true, vector})`. Default recall is exactly v1. |
 | Sync | `MemorySyncServer` (reference, in-memory in v2, SQLite-backed in v3) + `syncPush` / `syncPull` with a pairing `syncSecret` shared between your own devices. Server stores opaque envelopes only. |
 | Sharing | `shareMemory(ownerToken, granteeToken, {consent: true, ...})`; `revokeShare()` deletes the grantee's copy. |
-| Biometric | `enrollBiometricFactor()` + `unlockWithPassphraseAndBiometric()`. `unlockWithBiometric()` always throws — by design. No template is ever stored. |
+| Biometric | `enrollBiometricFactor()` + `unlockWithPassphraseAndBiometric()`. `unlockWithBiometric()` always throws — by design. No template is ever stored. (Superseded for "hey it's me" by real WebAuthn approval in v4.5 — see top of this README.) |
 | Concurrency | WAL + busy-retry; 4 concurrent processes writing one vault lose nothing. |
 | Migration | `MemoryPackage.migrateVault(path)` / CLI `withme migrate --path <vault.db>`; backup before migrate, downgrade guard, rollback on failure. |
 | Identity signature | `recordIdentityObservation()` / `recognizeFromTraits()` — hashed traits, explainable scores, threshold 0.601 + ≥2 trait kinds. See `docs/IDENTITY_RESEARCH.md`. |
@@ -159,15 +159,27 @@ person's handle and pre-fill the unlock prompt. It never unlocks anything,
 never grants access, and has no other effect. Anything more is a bug.
 
 Recognition is a **signal**, never a credential: `detectHeyItsMeDetailed()`
-and `recognizeFromTraits()` can say "this looks like alex", but only
-handle + passphrase unlocks a vault.
+and `recognizeFromTraits()` can say "this looks like alex", but recognition
+alone unlocks nothing.
 
 1. User says “hey it’s me” (or equivalent). `pkg.detectHeyItsMe(text)` can detect it.
 2. Assistant asks for handle + passphrase. It never stores or logs them.
-3. Assistant calls `unlock()`. A wrong passphrase fails exactly like an unknown
-   handle — no user-enumeration oracle.
-4. Assistant works with the short-lived unlock token (15 min default).
-5. On expiry, re-prompt. On sign-out, call `lock()`.
+3. Assistant calls `beginHeyItsMeUnlock()`. The passphrase is verified
+   **without issuing a session**; a wrong passphrase fails exactly like an
+   unknown handle — no user-enumeration oracle. A single-use, expiring
+   approval challenge is minted.
+4. The user's enrolled device approves with fingerprint/face (WebAuthn user
+   verification). The host shows what is being approved before prompting.
+5. Assistant calls `completeHeyItsMeUnlock()` with the signed assertion;
+   only then is the short-lived unlock token issued (15 min default).
+6. On expiry, re-prompt. On sign-out, call `lock()`.
+
+Enrollment happens once, from an already-unlocked session
+(`beginWebAuthnRegistration()` / `completeWebAuthnRegistration()`), so
+holding only the passphrase is never enough to enroll a new device.
+Regular local `unlock()` remains passphrase-only for same-device use and
+recovery; the biometric gate guards the cross-account "hey it's me" path.
+Full contract and honest limits: [`docs/BIOMETRIC_APPROVAL.md`](docs/BIOMETRIC_APPROVAL.md).
 
 ## HTTP adapter
 
@@ -193,6 +205,8 @@ npm run serve -- --path ./my.vault.db --port 0   # localhost only, ephemeral por
 | POST | `/v4/cross-vault/republish-revocation` | Bearer token | Re-publish a stored revocation notice |
 | POST | `/v4/revocations/check` | Bearer token | Poll the revocation channel and apply notices |
 | POST | `/v4/cross-vault/accept-via-sync` | Bearer token | Accept a share, refusing channel-revoked ones |
+| POST | `/v4/recall-async` | Bearer token | Async recall (transformer vector signal) |
+| GET | `/v4/transformer-status` | — | Transformer availability (runtime + model files) |
 | POST | `/v5/webauthn/register/begin` | Bearer | Begin passkey enrollment (live session) |
 | POST | `/v5/webauthn/register/complete` | Bearer | Complete passkey enrollment |
 | GET | `/v5/webauthn/credentials` | Bearer | List enrolled credentials (public keys) |
@@ -200,8 +214,6 @@ npm run serve -- --path ./my.vault.db --port 0   # localhost only, ephemeral por
 | POST | `/v5/hey-its-me/begin` | — | Passphrase verified; biometric-approval challenge issued, no session yet |
 | POST | `/v5/hey-its-me/complete` | — | Enrolled-device assertion verified; session issued |
 | POST | `/v5/hey-its-me/cancel` | — | Cancel a pending approval |
-| POST | `/v4/recall-async` | Bearer token | Async recall (transformer vector signal) |
-| GET | `/v4/transformer-status` | — | Transformer availability (runtime + model files) |
 
 Errors are always `{ error: { code, message } }` with the HTTP status from
 `SPEC.md` §7. Values, passphrases, and tokens are never logged.
