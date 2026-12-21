@@ -1,5 +1,9 @@
 # withME
 
+withME is user-owned, encrypted memory for AI assistants, so a person can say
+“hey it’s me” on a brand-new account, prove it with passphrase plus biometric
+approval, and be remembered without the platform owning their memory.
+
 **W**herever **I** **T**ravel, **H**ave **M**y **E**verything.
 
 [![CI](https://github.com/c00mbs/withME-public/actions/workflows/ci.yml/badge.svg)](https://github.com/c00mbs/withME-public/actions/workflows/ci.yml)
@@ -7,7 +11,7 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A522-339933)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-▶ **2-minute demo:** [loom.com/share/53d0986b](https://www.loom.com/share/53d0986b12c44c63b627e3fb1ec669b2)
+▶ **Live demo (2 minutes):** [loom.com/share/53d0986b](https://www.loom.com/share/53d0986b12c44c63b627e3fb1ec669b2)
 
 Built by **Stephanie Coombs** ([github.com/c00mbs](https://github.com/c00mbs)) · MIT License.
 
@@ -16,19 +20,13 @@ bots and assistants. A person says **“hey it’s me”** on a brand-new accoun
 proves it, unlocks their encrypted vault, and is remembered — without the
 assistant, the platform, or the account owning the memory.
 
-## “Hey, it’s me” — how trust works
+## How it works — “hey, it’s me” trust
 
 Recognition is a **signal**, never a credential. Hashed-trait recognition may
 suggest a handle and pre-fill the unlock prompt; it never unlocks anything.
 Unlocking a fresh account takes two factors:
 
-```text
-"hey it's me" + passphrase   →  verified, NO session issued yet
-        ↓
-enrolled phone approves      →  fingerprint / face (WebAuthn user verification)
-        ↓
-signed assertion verified    →  session issued (15 min default)
-```
+![Hey it's me unlock flow: passphrase verified with no session, enrolled phone approves with fingerprint or face, session issued](docs/assets/hey-its-me-flow.svg)
 
 - **Enrollment only from a live session** — holding only the passphrase is
   never enough to enroll a new device, so a thief cannot enroll their own face.
@@ -42,7 +40,7 @@ signed assertion verified    →  session issued (15 min default)
 
 Full contract and honest limits: [`docs/BIOMETRIC_APPROVAL.md`](docs/BIOMETRIC_APPROVAL.md).
 
-## What makes withME stand out
+## Features
 
 - **Multi-identity encrypted vault** — AES-256-GCM per memory value,
   per-identity keys wrapped by Argon2id (PBKDF2 fallback recorded explicitly,
@@ -61,6 +59,20 @@ Full contract and honest limits: [`docs/BIOMETRIC_APPROVAL.md`](docs/BIOMETRIC_A
   adapter (`/v1`–`/v5`), and a stdio JSON-RPC MCP adapter prototype
   (`withme mcp`).
 
+## Who this is for
+
+withME is for AI power users who run multiple assistants or accounts and feel
+the “starting blank” pain every time, and for developers building assistants
+that should remember people with consent. It is not a hosted consumer app
+yet: today it is a local-first TypeScript package for people comfortable
+managing a passphrase and a recovery kit.
+
+**Project status:** active and stable for local use (v4.5.0, 173/173 tests,
+CI green). Roadmap gates before broad consumer release are hosted sync and
+passphrase-loss recovery — see
+[`docs/HOSTED_SYNC_DECISION.md`](docs/HOSTED_SYNC_DECISION.md) and
+[`docs/RECOVERY.md`](docs/RECOVERY.md).
+
 ## Latest release
 
 **v4.5.0** (2026-12-20) ships **biometric approval for “hey it’s me”**:
@@ -75,7 +87,10 @@ ES256/384/512 + RS256 + EdDSA signatures, counter/clone checks).
 
 ## Install
 
-Requires Node.js ≥ 22 (uses built-in `node:sqlite`).
+### Prerequisites
+
+- Node.js 22 or newer (withME uses the built-in `node:sqlite`)
+- No database server, API key, or account required for local use
 
 ```bash
 npm install
@@ -211,11 +226,15 @@ Full history: [`CHANGELOG.md`](CHANGELOG.md) · Specification: [`SPEC.md`](SPEC.
 Threat model: [`docs/SECURITY.md`](docs/SECURITY.md) ·
 Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
-## Who withME is for first
+## Contributing
 
-The data model is for ALL users from v1 — that is a design principle, not a
-go-to-market claim. The first external users are **AI power users with
-multiple assistants/accounts** — people who feel the “starting blank” pain on
-every new account, and who are technical enough to manage a passphrase and a
-recovery kit. Broad consumer release waits on the recovery and hosted-sync
-gates in [`docs/HOSTED_SYNC_DECISION.md`](docs/HOSTED_SYNC_DECISION.md).
+Contributions are welcome — code, tests, docs, and honest issue reports.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for development setup and pull
+request expectations.
+
+## Support / getting help
+
+- Questions and discussion: [GitHub Issues](https://github.com/c00mbs/withME-public/issues)
+- Bugs: open an issue with reproduction steps and your withME version
+- Security vulnerabilities: report privately — see [`SECURITY.md`](SECURITY.md)
+- Website: [beecome.me](https://www.beecome.me)
