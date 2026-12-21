@@ -86,7 +86,7 @@ export function createHttpAdapter(opts: HttpAdapterOptions) {
     const method = req.method ?? "GET";
 
     if (method === "GET" && path === "/health") {
-      sendJson(res, 200, { ok: true, package: "memory-package", version: "4.4.0" });
+      sendJson(res, 200, { ok: true, package: "memory-package", version: "4.5.0" });
       return;
     }
 
@@ -345,6 +345,81 @@ export function createHttpAdapter(opts: HttpAdapterOptions) {
         exportPassphrase: String(body.exportPassphrase ?? ""),
         conflictPolicy: (body.conflictPolicy as never) ?? undefined,
       }));
+      return;
+    }
+
+    // v4.5: WebAuthn/passkey biometric approval ("hey it's me").
+    // Registration + credential management require a live session;
+    // hey-its-me begin takes handle+passphrase (no session issued) and
+    // complete takes the enrolled device's biometric assertion.
+    if (method === "POST" && path === "/v5/webauthn/register/begin") {
+      const token = bearerToken(req);
+      const body = await readBody(req);
+      sendJson(res, 200, pkg.beginWebAuthnRegistration(token, {
+        rpId: String(body.rpId ?? ""),
+        rpName: String(body.rpName ?? ""),
+        expectedOrigins: body.expectedOrigins as string[],
+        userName: typeof body.userName === "string" ? body.userName : undefined,
+        userDisplayName: typeof body.userDisplayName === "string" ? body.userDisplayName : undefined,
+        timeoutMs: typeof body.timeoutMs === "number" ? body.timeoutMs : undefined,
+        authenticatorAttachment: body.authenticatorAttachment as never,
+      }));
+      return;
+    }
+
+    if (method === "POST" && path === "/v5/webauthn/register/complete") {
+      const token = bearerToken(req);
+      const body = await readBody(req);
+      sendJson(res, 201, {
+        credential: pkg.completeWebAuthnRegistration(token, {
+          registrationId: String(body.registrationId ?? ""),
+          credential: body.credential as never,
+        }),
+      });
+      return;
+    }
+
+    if (method === "GET" && path === "/v5/webauthn/credentials") {
+      const token = bearerToken(req);
+      sendJson(res, 200, { credentials: pkg.listWebAuthnCredentials(token) });
+      return;
+    }
+
+    if (method === "POST" && path === "/v5/webauthn/credentials/revoke") {
+      const token = bearerToken(req);
+      const body = await readBody(req);
+      pkg.revokeWebAuthnCredential(token, String(body.credentialId ?? ""));
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+
+    if (method === "POST" && path === "/v5/hey-its-me/begin") {
+      const body = await readBody(req);
+      sendJson(res, 200, pkg.beginHeyItsMeUnlock({
+        handle: String(body.handle ?? ""),
+        passphrase: String(body.passphrase ?? ""),
+        rpId: String(body.rpId ?? ""),
+        expectedOrigins: body.expectedOrigins as string[],
+        timeoutMs: typeof body.timeoutMs === "number" ? body.timeoutMs : undefined,
+        context: typeof body.context === "string" ? body.context : undefined,
+      }));
+      return;
+    }
+
+    if (method === "POST" && path === "/v5/hey-its-me/complete") {
+      const body = await readBody(req);
+      sendJson(res, 200, {
+        token: pkg.completeHeyItsMeUnlock({
+          approvalId: String(body.approvalId ?? ""),
+          assertion: body.assertion as never,
+        }),
+      });
+      return;
+    }
+
+    if (method === "POST" && path === "/v5/hey-its-me/cancel") {
+      const body = await readBody(req);
+      sendJson(res, 200, { ok: pkg.cancelHeyItsMeUnlock(String(body.approvalId ?? "")) });
       return;
     }
 

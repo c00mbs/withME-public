@@ -7,6 +7,19 @@ export { scoreMemory, detectHeyItsMe, detectHeyItsMeDetailed } from "./recall";
 export { MemorySyncServer, encryptSyncBatch, decryptSyncBatch, syncKeyFor } from "./sync";
 export { SharingManager } from "./sharing";
 export { StubBiometricProvider, factorRef } from "./biometric";
+export {
+  base64urlEncode,
+  base64urlDecode,
+  decodeCbor,
+  parseCosePublicKey,
+  parseAuthenticatorData,
+  validateRpAndOrigins,
+  verifyRegistration,
+  verifyAssertion,
+  verifyWebAuthnSignature,
+  webAuthnUserHandle,
+  WEBAUTHN_ALGORITHMS,
+} from "./webauthn";
 export { createKeywordVectorScorer, cosineSimilarity, toyEmbed } from "./vector";
 export { LocalEmbeddingModel, localEmbed, createLocalEmbeddingScorer, LOCAL_EMBED_DIMS, LOCAL_EMBED_MODEL_ID } from "./embeddings";
 export {

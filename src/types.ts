@@ -226,6 +226,9 @@ export interface ImportResult {
   superseded: number;
   keptExisting: number;
   skipped: number;
+  /** WebAuthn credential public keys restored from the export (v4.5+ exports
+   *  carry them inside the encrypted payload; older exports report 0). */
+  webauthnCredentialsImported: number;
 }
 
 export type ErrorCode =
@@ -416,6 +419,118 @@ export interface BiometricProvider {
   /** Verify the live biometric sample. Must be implemented by the host platform;
    *  the package only consumes the boolean. No template ever enters this package. */
   verify: () => boolean | Promise<boolean>;
+}
+
+// ---------------------------------------------------------------------------
+// WebAuthn / passkey biometric approval (the "hey it's me" second factor).
+// The enrolled device holds the private key and performs the biometric /
+// device-PIN user-verification check; withME stores only the credential
+// PUBLIC key. No biometric template, sample, or private key is ever stored.
+// ---------------------------------------------------------------------------
+
+export interface WebAuthnCredentialRecord {
+  id: string;
+  identityId: string;
+  /** base64url credential id assigned by the authenticator. */
+  credentialId: string;
+  /** SPKI DER public key, base64url. Public material only. */
+  publicKey: string;
+  /** COSE algorithm: -7 ES256, -35 ES384, -36 ES512, -257 RS256, -8 EdDSA. */
+  algorithm: number;
+  rpId: string;
+  /** Opaque hashed user handle given to the authenticator at enrollment. */
+  userHandle: string;
+  transports: string[];
+  signCount: number;
+  backupEligible: boolean;
+  backupState: boolean;
+  enrolledAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
+export interface WebAuthnRegistrationBeginInput {
+  rpId: string;
+  rpName: string;
+  expectedOrigins: string[];
+  userName?: string;
+  userDisplayName?: string;
+  timeoutMs?: number;
+  authenticatorAttachment?: "platform" | "cross-platform";
+}
+
+export interface WebAuthnRegistrationBeginResult {
+  registrationId: string;
+  expiresAt: string;
+  /** JSON-serialisable PublicKeyCredentialCreationOptions (base64url fields);
+   *  the host converts challenge/user.id/excludeCredentials ids to buffers
+   *  before calling navigator.credentials.create(). */
+  publicKey: {
+    challenge: string;
+    rp: { id: string; name: string };
+    user: { id: string; name: string; displayName: string };
+    pubKeyCredParams: Array<{ type: "public-key"; alg: number }>;
+    timeout: number;
+    attestation: "none";
+    authenticatorSelection: {
+      userVerification: "required";
+      residentKey: "preferred";
+      requireResidentKey: false;
+      authenticatorAttachment?: "platform" | "cross-platform";
+    };
+    excludeCredentials: Array<{ type: "public-key"; id: string; transports?: string[] }>;
+  };
+}
+
+export interface WebAuthnRegistrationCredentialInput {
+  id?: string;
+  rawId?: string;
+  type: "public-key";
+  response: {
+    clientDataJSON: string;
+    attestationObject: string;
+    transports?: string[];
+  };
+  authenticatorAttachment?: string;
+}
+
+export interface WebAuthnAssertionInput {
+  id?: string;
+  rawId?: string;
+  type: "public-key";
+  response: {
+    clientDataJSON: string;
+    authenticatorData: string;
+    signature: string;
+    userHandle?: string | null;
+  };
+  authenticatorAttachment?: string;
+}
+
+export interface HeyItsMeBeginInput {
+  handle: string;
+  passphrase: string;
+  rpId: string;
+  expectedOrigins: string[];
+  timeoutMs?: number;
+  /** Human-readable context the host MUST show on the enrolled device
+   *  before asking for biometric approval (e.g. "New account sign-in").
+   *  Bound to this single approval; never stored. */
+  context?: string;
+}
+
+export interface HeyItsMeBeginResult {
+  approvalId: string;
+  expiresAt: string;
+  context: string | null;
+  /** JSON-serialisable PublicKeyCredentialRequestOptions (base64url fields). */
+  publicKey: {
+    challenge: string;
+    rpId: string;
+    timeout: number;
+    userVerification: "required";
+    allowCredentials: Array<{ type: "public-key"; id: string; transports?: string[] }>;
+  };
 }
 
 export type TraitKind = "fact" | "preference" | "goal" | "style" | "project";

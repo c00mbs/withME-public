@@ -13,10 +13,20 @@ platform, or the account owning the memory.
 
 What makes withME stand out:
 - **Multi-identity encrypted vault** — AES-256-GCM per memory value with per-identity keys wrapped by Argon2id (PBKDF2 fallback recorded explicitly, never silent) and SQLite WAL isolation proven across 50-identity vaults.
-- **Strict signal-not-credential handshake** — hashed-trait recognition (`recognizeFromTraits()`) may only suggest a handle and pre-fill the unlock prompt. It never unlocks a vault; only handle + passphrase grants access, and biometric-only unlock always throws by design.
+- **Strict signal-not-credential handshake** — hashed-trait recognition (`recognizeFromTraits()`) may only suggest a handle and pre-fill the unlock prompt. It never unlocks a vault. "Hey it's me" unlock requires the passphrase **plus biometric approval from an enrolled device** (WebAuthn/passkey, user verification required); biometric alone always throws by design, and no biometric template is ever stored.
 - **Two-sided consent sharing & instant revocation** — share a single memory inside one vault or across separate vault files via encrypted envelopes. Revocation publishes HMAC-signed notices to a durable sync revocation channel checked automatically before every `syncPull()`.
 - **Resumable SQLite workflow engine** — crash-safe, idempotent steps with atomic conditional claims, bounded retries, exponential backoff, and recovery across multi-writer processes.
-- **Portable interfaces** — TypeScript in-process API, localhost HTTP/JSON adapter (`/v1`–`/v4`), and a stdio JSON-RPC **MCP adapter prototype** (`withme mcp`).
+- **Portable interfaces** — TypeScript in-process API, localhost HTTP/JSON adapter (`/v1`–`/v5`), and a stdio JSON-RPC **MCP adapter prototype** (`withme mcp`).
+
+**v4.5.0** (2026-12-20) ships **biometric approval for "hey it's me"**:
+passphrase first (no session issued), then a single-use, expiring WebAuthn/
+passkey assertion with user verification from a device enrolled earlier —
+verified in-process with zero new dependencies (CBOR, COSE keys,
+ES256/384/512 + RS256 + EdDSA signatures, counter/clone checks). Credential
+public keys travel inside encrypted exports so the enrolled device still
+approves after import into a fresh account. See
+[`docs/BIOMETRIC_APPROVAL.md`](docs/BIOMETRIC_APPROVAL.md), including its
+honest limits. 173 tests pass locally (see CHANGELOG).
 
 **v4.4.0** (2026-12-04, with subsequent public-showcase cleanup & integrity fixes)
 ships pretrained local ONNX MiniLM-L6-v2 transformer embeddings (optional),
@@ -40,6 +50,8 @@ See [`CHANGELOG.md`](CHANGELOG.md) for full release history.
 - **Durable workflows** — crash-safe, resumable, bounded retries, idempotent steps.
 - **Portable** — encrypted export/import moves an identity between accounts,
   bots, and machines. v2 exports are version 2; v1 exports still import.
+  Exports also carry WebAuthn credential public keys (inside the encrypted
+  payload) so biometric approval survives the move.
 - **Syncable** — end-to-end encrypted sync to a reference server that never
   sees plaintext; devices register and can be revoked; offline-first.
 - **Shareable, with consent** — share one memory with one person — same vault
@@ -47,6 +59,10 @@ See [`CHANGELOG.md`](CHANGELOG.md) for full release history.
   without explicit consent.
 - **Recognisable** — identity signatures (hashed traits only) let three
   independent accounts running the same user recognise each other.
+- **Biometric approval** — `beginHeyItsMeUnlock()` verifies the passphrase
+  without issuing a session; `completeHeyItsMeUnlock()` requires a fresh
+  WebAuthn assertion (user verification required) from an enrolled device.
+  Single-use, expiring, replay- and clone-checked. No template stored.
 - **Three ways in** — TypeScript API in-process, HTTP/JSON on localhost, or
   stdio MCP prototype (`withme mcp`).
 
@@ -177,6 +193,13 @@ npm run serve -- --path ./my.vault.db --port 0   # localhost only, ephemeral por
 | POST | `/v4/cross-vault/republish-revocation` | Bearer token | Re-publish a stored revocation notice |
 | POST | `/v4/revocations/check` | Bearer token | Poll the revocation channel and apply notices |
 | POST | `/v4/cross-vault/accept-via-sync` | Bearer token | Accept a share, refusing channel-revoked ones |
+| POST | `/v5/webauthn/register/begin` | Bearer | Begin passkey enrollment (live session) |
+| POST | `/v5/webauthn/register/complete` | Bearer | Complete passkey enrollment |
+| GET | `/v5/webauthn/credentials` | Bearer | List enrolled credentials (public keys) |
+| POST | `/v5/webauthn/credentials/revoke` | Bearer | Revoke a credential |
+| POST | `/v5/hey-its-me/begin` | — | Passphrase verified; biometric-approval challenge issued, no session yet |
+| POST | `/v5/hey-its-me/complete` | — | Enrolled-device assertion verified; session issued |
+| POST | `/v5/hey-its-me/cancel` | — | Cancel a pending approval |
 | POST | `/v4/recall-async` | Bearer token | Async recall (transformer vector signal) |
 | GET | `/v4/transformer-status` | — | Transformer availability (runtime + model files) |
 

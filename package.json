@@ -2,7 +2,7 @@
   "bin": {
     "withme": "dist/src/cli.js"
   },
-  "description": "withME \u2014 Wherever I Travel, Have My Everything. Foundational user-owned memory for AI bots and assistants v4. Durable, encrypted, versioned, auditable, recoverable, syncable, shareable. Argon2id by default, cross-vault sharing with instant revocation via the sync server, persistent sync, local + pretrained ONNX MiniLM embeddings, calibrated identity recognition.",
+  "description": "withME — Wherever I Travel, Have My Everything. Foundational user-owned memory for AI bots and assistants v4. Durable, encrypted, versioned, auditable, recoverable, syncable, shareable. Argon2id by default, passphrase + WebAuthn/passkey biometric approval for 'hey it's me' unlock, cross-vault sharing with instant revocation via the sync server, persistent sync, local + pretrained ONNX MiniLM embeddings, calibrated identity recognition.",
   "devDependencies": {
     "@types/node": "^22.20.5",
     "typescript": "^5.9.3",
@@ -27,7 +27,7 @@
   },
   "type": "commonjs",
   "types": "dist/src/index.d.ts",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "dependencies": {
     "argon2": "^0.41.1"
   },

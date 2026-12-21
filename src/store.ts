@@ -176,6 +176,29 @@ CREATE TABLE IF NOT EXISTS biometric_factors (
 );
 CREATE INDEX IF NOT EXISTS idx_bio_identity ON biometric_factors(identity_id, revoked_at);
 
+-- WebAuthn/passkey credentials for biometric approval (v4.5, additive:
+-- created idempotently when any v4 vault opens, so no schema-version bump
+-- and older code simply ignores the table). Stores the credential PUBLIC
+-- key (SPKI) and metadata only — never a biometric template, sample, or
+-- private key; those never leave the enrolled device.
+CREATE TABLE IF NOT EXISTS webauthn_credentials (
+  id TEXT PRIMARY KEY,
+  identity_id TEXT NOT NULL REFERENCES identities(id),
+  credential_id TEXT NOT NULL UNIQUE,
+  public_key TEXT NOT NULL,
+  algorithm INTEGER NOT NULL,
+  rp_id TEXT NOT NULL,
+  user_handle TEXT NOT NULL,
+  transports_json TEXT NOT NULL DEFAULT '[]',
+  sign_count INTEGER NOT NULL DEFAULT 0,
+  backup_eligible INTEGER NOT NULL DEFAULT 0,
+  backup_state INTEGER NOT NULL DEFAULT 0,
+  enrolled_at TEXT NOT NULL,
+  last_used_at TEXT,
+  revoked_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_webauthn_identity ON webauthn_credentials(identity_id, rp_id, revoked_at);
+
 -- v2: identity signatures. Traits are SHA-256 hashes of normalised values —
 -- the plaintext value is never stored here. See src/identity.ts.
 CREATE TABLE IF NOT EXISTS identity_signatures (
@@ -436,10 +459,13 @@ export class Store {
         this.recordMigration(4, "fresh-v4");
       } else if (version === 1) {
         this.migrateToV4(MIGRATION_V1_TO_V4, 1);
+        this.db.exec(SCHEMA_V4); // additive v4.5 tables (webauthn_credentials)
       } else if (version === 2) {
         this.migrateToV4(MIGRATION_V2_TO_V4, 2);
+        this.db.exec(SCHEMA_V4); // additive v4.5 tables (webauthn_credentials)
       } else if (version === 3) {
         this.migrateToV4(MIGRATION_V3_TO_V4, 3);
+        this.db.exec(SCHEMA_V4); // additive v4.5 tables (webauthn_credentials)
       } else {
         // version === 4: ensure all objects exist (idempotent).
         this.db.exec(SCHEMA_V4);

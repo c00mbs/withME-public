@@ -1,6 +1,6 @@
 # Memory Package — Full Package v4 Specification
 
-**Package:** `memory-package` · **Version:** 4.4.0 · **Status:** v4, complete
+**Package:** `memory-package` · **Version:** 4.5.0 · **Status:** v4, complete
 **Base:** v3.0.0, preserved in full. Every v1 invariant still holds and is still tested (40 v1 tests, all passing in v4).
 **Author context:** Built for Alex Mercer (first seed test user), Founder of Northstar (Your Career Record is a product within Northstar; Northstar name retired).
 **Scope decision (2026-11-16):** v1 is **for ALL from the start** — all users, all AI bots
@@ -936,6 +936,15 @@ v2 turns that into a tested, explainable signal (`src/identity.ts`):
   Revoke deletes the mirror and stamps `revoked_at`, with audit events on
   both sides. Forgetting the owner's memory auto-revokes its shares.
   Sharing is same-vault only in v2.
+* **Biometric approval (v4.5).** `beginHeyItsMeUnlock()` verifies the
+  passphrase without issuing a session and mints a single-use, expiring
+  WebAuthn challenge; `completeHeyItsMeUnlock()` issues the session only
+  after an assertion with user verification from a credential enrolled
+  from a live session (`beginWebAuthnRegistration()` /
+  `completeWebAuthnRegistration()`). Verification (challenge, origin,
+  RP hash, UP/UV flags, signature, counter) is in `src/webauthn.ts`;
+  only credential public keys are stored. Contract and honest limits:
+  `docs/BIOMETRIC_APPROVAL.md`.
 * **Biometric.** Provider interface only; the package consumes a boolean.
   Enrolment requires an unlocked identity. `unlockWithBiometric()` always
   throws `AuthError`. `unlockWithPassphraseAndBiometric()` requires the

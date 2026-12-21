@@ -1,5 +1,48 @@
 # Changelog
 
+## 4.5.0 — 2026-12-20
+
+- **Biometric approval for "hey it's me" (the trust decision).** A fresh
+  account must now prove it is really you, not somebody holding your export
+  file and passphrase: `beginHeyItsMeUnlock()` verifies the passphrase
+  **without issuing a session** and mints a single-use, expiring approval
+  challenge; `completeHeyItsMeUnlock()` issues the session only after a
+  WebAuthn/passkey assertion with user verification (fingerprint / face /
+  device PIN) from a device enrolled earlier. Enrollment
+  (`beginWebAuthnRegistration()` / `completeWebAuthnRegistration()`) is
+  reachable only from a live session, so a thief with only the passphrase
+  cannot enroll their own face on a new account.
+- **Real WebAuthn verification, zero new dependencies** (`src/webauthn.ts`):
+  bounded CBOR decoder, COSE public-key parsing, ES256/384/512 + RS256 +
+  EdDSA signature verification, client-data challenge/origin/ceremony
+  checks, RP-ID hash, user-presence + user-verification flags, signature
+  counter clone detection, `none` and packed self-attestation
+  (certificate-chain attestation refused honestly). Only credential
+  **public keys** are stored — no biometric template, sample, or private
+  key ever reaches withME.
+- **Portable approval:** credential public keys travel inside the encrypted
+  export payload (revoked ones marked revoked); import restores them and
+  reports `webauthnCredentialsImported`, so the enrolled device still
+  approves after import into a fresh account. Older exports import as
+  before (0 credentials).
+- **HTTP:** `/v5/webauthn/register/begin|complete`,
+  `GET /v5/webauthn/credentials`, `/v5/webauthn/credentials/revoke`,
+  `/v5/hey-its-me/begin|complete|cancel`. Health endpoints report 4.5.0.
+- **Storage:** additive `webauthn_credentials` table created idempotently
+  when any v4 vault opens; no schema-version bump, older code ignores it.
+- **Honest limits** documented in `docs/BIOMETRIC_APPROVAL.md`: user
+  verification may be a device PIN (WebAuthn does not say which); the host
+  must show the approval context; export + export passphrase still decrypts
+  offline outside withME; regular `unlock()` remains passphrase-only for
+  local use/recovery; pending ceremonies are in-memory only.
+- **Verification:** 11 new adversarial tests (`test/webauthn.test.ts`,
+  software authenticator with real signatures: replay, tampering, wrong
+  origin/RP, missing UV/UP, cross-origin, expiry, cancel, revocation,
+  counter rollback, duplicate enrollment, export/import approval, full
+  HTTP flow). Full suite: **173 tests, 173 pass, 0 fail** locally;
+  `npm run check:release` passes. This release also ships the previously
+  unreleased public-showcase sanitization & integrity fixes below.
+
 ## Unreleased — public showcase sanitization & integrity fixes
 
 - **Public demo fixtures:** Replaced personal seed facts and account names with a

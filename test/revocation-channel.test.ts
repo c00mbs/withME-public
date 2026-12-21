@@ -357,7 +357,7 @@ describe("revocation channel: instant cross-vault revocation", () => {
       const ownerDevice = owner.pkg.registerDevice(owner.token, "alice-laptop");
       const granteeDevice = grantee.pkg.registerDevice(grantee.token, "bob-phone");
       const health = await fetch(`${httpUrl}/health`).then((r) => r.json() as Promise<{ version?: string }>);
-      assert.equal(health.version, "4.4.0");
+      assert.equal(health.version, "4.5.0");
       const pub = await fetch(`${httpUrl}/v4/cross-vault/publish-revocation`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${owner.token}` },

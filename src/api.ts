@@ -39,6 +39,13 @@ import {
   validation,
   type BiometricFactor,
   type BiometricProvider,
+  type HeyItsMeBeginInput,
+  type HeyItsMeBeginResult,
+  type WebAuthnAssertionInput,
+  type WebAuthnCredentialRecord,
+  type WebAuthnRegistrationBeginInput,
+  type WebAuthnRegistrationBeginResult,
+  type WebAuthnRegistrationCredentialInput,
   type DeviceRecord,
   type IdentitySignature,
   type IdentityTrait,
@@ -196,6 +203,56 @@ export class MemoryPackage {
   unlockWithPassphraseAndBiometric(input: UnlockInput, provider: BiometricProvider): Promise<UnlockToken> {
     this.assertOpen();
     return this.vault.unlockWithPassphraseAndBiometric(input, provider);
+  }
+
+  // -- WebAuthn / passkey biometric approval ("hey it's me") -----------------
+  // Enroll an already-unlocked identity's device credential, then require
+  // passphrase + enrolled-device biometric approval for hey-its-me unlock.
+  // See docs/BIOMETRIC_APPROVAL.md. No biometric template is ever stored.
+
+  beginWebAuthnRegistration(
+    token: string,
+    input: WebAuthnRegistrationBeginInput,
+  ): WebAuthnRegistrationBeginResult {
+    this.assertOpen();
+    return this.vault.beginWebAuthnRegistration(token, input);
+  }
+
+  completeWebAuthnRegistration(
+    token: string,
+    input: { registrationId: string; credential: WebAuthnRegistrationCredentialInput },
+  ): WebAuthnCredentialRecord {
+    this.assertOpen();
+    return this.vault.completeWebAuthnRegistration(token, input);
+  }
+
+  listWebAuthnCredentials(token: string): WebAuthnCredentialRecord[] {
+    this.assertOpen();
+    return this.vault.listWebAuthnCredentials(token);
+  }
+
+  revokeWebAuthnCredential(token: string, credentialIdOrRecordId: string): void {
+    this.assertOpen();
+    this.vault.revokeWebAuthnCredential(token, credentialIdOrRecordId);
+  }
+
+  /** "Hey it's me", step 1: passphrase verified, NO session yet — returns
+   *  the biometric-approval challenge for the enrolled device. */
+  beginHeyItsMeUnlock(input: HeyItsMeBeginInput): HeyItsMeBeginResult {
+    this.assertOpen();
+    return this.vault.beginHeyItsMeUnlock(input);
+  }
+
+  /** "Hey it's me", step 2: enrolled-device biometric assertion verified,
+   *  session issued. The approval is single-use. */
+  completeHeyItsMeUnlock(input: { approvalId: string; assertion: WebAuthnAssertionInput }): UnlockToken {
+    this.assertOpen();
+    return this.vault.completeHeyItsMeUnlock(input);
+  }
+
+  cancelHeyItsMeUnlock(approvalId: string): boolean {
+    this.assertOpen();
+    return this.vault.cancelHeyItsMeUnlock(approvalId);
   }
 
   // -- memory -----------------------------------------------------------------
@@ -356,6 +413,11 @@ export class MemoryPackage {
         updatedAt: r.updated_at,
       })),
       contentHash: this.memories.contentHash(identityId),
+      // Credential PUBLIC keys travel inside the encrypted payload so an
+      // imported identity can still require enrolled-device biometric
+      // approval. Older importers ignore this field; no private key or
+      // biometric material exists to export.
+      webauthnCredentials: this.vault.exportWebAuthnCredentials(identityId),
       exportedAt: new Date().toISOString(),
     };
     const salt = randomSalt();
@@ -395,7 +457,7 @@ export class MemoryPackage {
     const salt = blob.subarray(0, 16);
     const iv = blob.subarray(16, 28);
     const ciphertext = blob.subarray(28);
-    let payload: { memories: Array<Record<string, unknown>> };
+    let payload: { memories: Array<Record<string, unknown>>; webauthnCredentials?: unknown };
     try {
       const exportKey = deriveKek(input.exportPassphrase, salt);
       const plain = decryptWithKey(exportKey, iv, ciphertext);
@@ -407,6 +469,9 @@ export class MemoryPackage {
     }
     if (!Array.isArray(payload.memories)) throw validation("export payload has no memories array");
     const { identityId } = this.vault.dekFor(token);
+    // Validate any exported WebAuthn credentials BEFORE applying memories,
+    // so a malformed credential payload cannot half-apply an import.
+    this.vault.importWebAuthnCredentials(identityId, payload.webauthnCredentials, { dryRun: true });
 
     // Policy "error": pre-flight the whole import first — nothing is applied on conflict.
     if (policy === "error") {
@@ -446,8 +511,14 @@ export class MemoryPackage {
       imported++;
       if (hadExisting) superseded++;
     }
-    this.store.appendEvent(identityId, null, "imported", { imported, superseded, keptExisting, skipped });
-    return { imported, superseded, keptExisting, skipped };
+    const webauthnCredentialsImported = this.vault.importWebAuthnCredentials(
+      identityId,
+      payload.webauthnCredentials,
+    );
+    this.store.appendEvent(identityId, null, "imported", {
+      imported, superseded, keptExisting, skipped, webauthnCredentialsImported,
+    });
+    return { imported, superseded, keptExisting, skipped, webauthnCredentialsImported };
   }
 
   // -- sharing (v2) -------------------------------------------------------------
