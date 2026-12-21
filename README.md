@@ -57,7 +57,7 @@ Full contract and honest limits: [`docs/BIOMETRIC_APPROVAL.md`](docs/BIOMETRIC_A
   claims, bounded retries, and recovery across multi-writer processes.
 - **Portable interfaces** — TypeScript in-process API, localhost HTTP/JSON
   adapter (`/v1`–`/v5`), and a stdio JSON-RPC MCP adapter prototype
-  (`withme mcp`).
+  (`node dist/src/cli.js mcp`).
 
 ## Who this is for
 
@@ -85,7 +85,9 @@ ES256/384/512 + RS256 + EdDSA signatures, counter/clone checks).
 > **Scope decision (2026-11-16):** v1 is for ALL from the start. Single-user
 > use is one identity in the vault, never a separate code path.
 
-## Install
+## Install from source
+
+withME is not published to npm yet, so it cannot be installed from the npm registry. Clone this repository and build it locally:
 
 ### Prerequisites
 
@@ -93,6 +95,8 @@ ES256/384/512 + RS256 + EdDSA signatures, counter/clone checks).
 - No database server, API key, or account required for local use
 
 ```bash
+git clone https://github.com/c00mbs/withME-public.git
+cd withME-public
 npm install
 npm run build
 npm run check:release
@@ -105,8 +109,10 @@ package installs and tests cleanly without it.
 
 ## Quick start
 
+After building from source as above, import from the built output in your clone:
+
 ```typescript
-import { MemoryPackage } from "withme";
+import { MemoryPackage } from "./dist/src/index.js";
 
 const pkg = new MemoryPackage({ path: "./my.vault.db" });
 
