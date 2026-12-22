@@ -1,0 +1,10 @@
+services:
+  withme:
+    build: .
+    image: withme:local
+    # Local CLI only — no hosted service, no published ports by default.
+    command: ["--help"]
+    volumes:
+      - withme-vault:/app/withme-vault
+volumes:
+  withme-vault:

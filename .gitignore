@@ -5,3 +5,14 @@ dist/
 *.db-wal
 *.db-shm
 *.db.bak-*
+
+# Credentials and local config — never commit secrets.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+config.json
+.DS_Store
+.idea/
+.vscode/
