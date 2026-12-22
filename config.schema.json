@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "withME example configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "vaultPath": { "type": "string", "minLength": 1 },
+    "embeddingModel": { "type": "string", "enum": ["local", "transformer"] },
+    "recall": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "useVector": { "type": "boolean" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+      }
+    },
+    "sync": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "enabled": { "type": "boolean" } }
+    },
+    "server": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "host": { "type": "string" },
+        "port": { "type": "integer", "minimum": 0, "maximum": 65535 }
+      }
+    }
+  }
+}

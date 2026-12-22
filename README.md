@@ -7,7 +7,7 @@ approval, and be remembered without the platform owning their memory.
 **W**herever **I** **T**ravel, **H**ave **M**y **E**verything.
 
 [![CI](https://github.com/c00mbs/withME-public/actions/workflows/ci.yml/badge.svg)](https://github.com/c00mbs/withME-public/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-173%2F173_passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-175_passing_6_skipped-brightgreen)
 ![Node](https://img.shields.io/badge/node-%E2%89%A522-339933)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
@@ -67,7 +67,7 @@ that should remember people with consent. It is not a hosted consumer app
 yet: today it is a local-first TypeScript package for people comfortable
 managing a passphrase and a recovery kit.
 
-**Project status:** active and stable for local use (v4.5.0, 173/173 tests,
+**Project status:** active and stable for local use (v4.5.0, 175 passing, 6 skipped (181 total),
 CI green). Roadmap gates before broad consumer release are hosted sync and
 passphrase-loss recovery — see
 [`docs/HOSTED_SYNC_DECISION.md`](docs/HOSTED_SYNC_DECISION.md) and
@@ -80,7 +80,7 @@ passphrase first (no session issued), then a single-use, expiring WebAuthn/
 passkey assertion with user verification from a device enrolled earlier —
 verified in-process with zero new dependencies (CBOR, COSE keys,
 ES256/384/512 + RS256 + EdDSA signatures, counter/clone checks).
-**173/173 tests pass, locally and in CI.** See [`CHANGELOG.md`](CHANGELOG.md).
+**175 tests pass, 6 skip, 0 fail (181 total), locally and in CI.** See [`CHANGELOG.md`](CHANGELOG.md).
 
 > **Scope decision (2026-11-16):** v1 is for ALL from the start. Single-user
 > use is one identity in the vault, never a separate code path.
@@ -205,12 +205,21 @@ Errors are always `{ error: { code, message } }` with the HTTP status from
 
 ```bash
 npm run test:seed        # 21-fact fictional demo user (Alex Mercer / Northstar)
-npm test                 # build + full suite — 173 tests
+npm test                 # build + full suite — 181 tests (175 pass, 6 skip)
 npm run check:release    # version + seed/allowlist consistency
 npm run test:calibrate   # synthetic persona ROC calibration (threshold 0.601)
 npm run download-minilm  # fetch the MiniLM ONNX model (optional)
 npm run test:transformer # real-model demo (needs model + onnxruntime-node)
+npm run eval:retrieval   # labeled retrieval eval: precision@k / recall@k / MRR
+npm run bench            # measured local benchmarks (docs/BENCHMARKS.md)
 ```
+
+Retrieval quality is measured, not asserted: `eval/retrieval-dataset.json`
+(24 fictional documents, 16 synonym-paraphrase queries) scored by
+`scripts/eval-retrieval.mjs`; method, measured results, and limits in
+[`docs/EVAL.md`](docs/EVAL.md). Example run settings live in
+`config.example.json` (schema: `config.schema.json`); a `Dockerfile`
+builds the local CLI image (local-first, no hosted service).
 
 No real personal data is committed in this repository; `check:release`
 enforces that the demo seed matches its allowlist. Tests prove vault auth and

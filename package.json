@@ -24,7 +24,8 @@
     "test:calibrate": "npm run build && node dist/examples/calibrate.js",
     "download-minilm": "node scripts/download-minilm.mjs",
     "test:transformer": "npm run build && node dist/examples/transformer-demo.js",
-    "bench": "node scripts/bench.mjs"
+    "bench": "node scripts/bench.mjs",
+    "eval:retrieval": "npm run build && node scripts/eval-retrieval.mjs"
   },
   "type": "commonjs",
   "types": "dist/src/index.d.ts",
