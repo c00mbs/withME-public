@@ -21,9 +21,16 @@ precision@1=0.9375 recall@1=0.8125
 precision@3=0.3958 recall@3=0.9688
 precision@5=0.2375 recall@5=0.9688
 MRR=0.9688
+bootstrap 95% CI MRR: [0.9063, 1.0000] (2000 seeded query resamples)
+bootstrap 95% CI top-1 hit rate: [0.8125, 1.0000] (2000 seeded query resamples)
+top-1 misses: q01 (first relevant at rank 2, top-1 was d07)
 ```
 
 ## Limits
+- Intervals are a seeded bootstrap over the 16 queries (mulberry32,
+  seed 20261222, in `scripts/eval-retrieval.mjs`): they show how much
+  these point estimates could move under query resampling, and the
+  script names every top-1 miss instead of hiding it in the average.
 - Tiny hand-built set (24 docs / 16 queries): useful as a regression gate,
   not a benchmark claim. No comparison against external models is made.
 - Synonym coverage is bounded by the curated lexicon; out-of-vocabulary
