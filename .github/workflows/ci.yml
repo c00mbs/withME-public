@@ -29,7 +29,9 @@ jobs:
       - name: Test
         # Sibling v1/v2/v3 migration tests skip cleanly when prior-version
         # checkouts are not present alongside this repository.
-        run: node --test dist/test/*.test.js
+        run: npm test
+      - name: Retrieval evaluation (labeled fictional set)
+        run: npm run eval:retrieval
 
   transformer-real-model:
     # Proves the REAL MiniLM path in CI. The main suite's transformer tests
