@@ -9,11 +9,11 @@ approval, and be remembered without the platform owning their memory.
 [![CI](https://github.com/c00mbs/withME-public/actions/workflows/ci.yml/badge.svg)](https://github.com/c00mbs/withME-public/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/tests-175_passing_6_skipped-brightgreen)
 ![Node](https://img.shields.io/badge/node-%E2%89%A522-339933)
-![License](https://img.shields.io/badge/license-MIT-blue)
+![License](https://img.shields.io/badge/license-Proprietary-blue)
 
 ▶ **Live demo (2 minutes):** [loom.com/share/53d0986b](https://www.loom.com/share/53d0986b12c44c63b627e3fb1ec669b2)
 
-Built by **Stephanie Coombs** ([github.com/c00mbs](https://github.com/c00mbs)) · MIT License.
+Built by **Stephanie Coombs** ([github.com/c00mbs](https://github.com/c00mbs)) · Proprietary — versions released on or before December 23, 2026 were MIT-licensed (copies lawfully obtained remain under MIT); all later versions, builds, and add-ons are proprietary. See [LICENSE](LICENSE).
 
 withME is a foundational, local-first, user-owned memory layer for **all** AI
 bots and assistants. A person says **“hey it’s me”** on a brand-new account,
