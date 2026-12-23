@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- MCP inspect-act-verify: typed permissioned share/list/get/revoke/verify_revocation tools, explicit consent, fail-closed validation, adversarial consent tests, docs/MCP.md + demo.
+
 ## 4.5.0 — 2026-12-20
 
 - **Biometric approval for "hey it's me" (the trust decision).** A fresh

@@ -1,8 +1,10 @@
-// MCP adapter PROTOTYPE (2026-12-05) — not a finished product surface.
+// MCP adapter — typed, permissioned inspect-act-verify surface.
 //
 // A minimal Model Context Protocol server over stdio (newline-delimited
 // JSON-RPC 2.0) exposing a withME vault to any MCP-capable assistant:
-//   tools: list_identities, unlock, remember, recall, lock
+//   tools: list_identities, unlock, remember, recall, lock,
+//   share_memory, list_shares, list_shared_with_me, get_shared_memory,
+//   revoke_share, verify_revocation
 // This is the distribution path the HTTP localhost adapter never gave us:
 // a brand-new assistant can offer "unlock your vault?" in its first
 // session. Recognition is NOT exposed as a tool and nothing here can
@@ -74,6 +76,36 @@ export const MCP_TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: "share_memory",
+    description: "Share one memory with a named grantee. Requires owner + grantee unlock tokens and explicit consent:true. No consent, no share.",
+    inputSchema: { type:"object", properties:{ ownerToken:{type:"string"}, granteeToken:{type:"string"}, type:{type:"string",enum:["fact","preference","commitment","correction"]}, key:{type:"string"}, granteeHandle:{type:"string"}, consent:{type:"boolean",enum:[true]}, consentDetail:{type:"string"} }, required:["ownerToken","granteeToken","type","key","granteeHandle","consent"], additionalProperties:false },
+  },
+  {
+    name: "list_shares",
+    description: "Inspect consent shares granted by the unlocked owner (inspect step).",
+    inputSchema: { type:"object", properties:{ token:{type:"string"} }, required:["token"], additionalProperties:false },
+  },
+  {
+    name: "list_shared_with_me",
+    description: "Inspect consent shares granted to the unlocked grantee.",
+    inputSchema: { type:"object", properties:{ token:{type:"string"} }, required:["token"], additionalProperties:false },
+  },
+  {
+    name: "get_shared_memory",
+    description: "Verify/read a shared memory as grantee. Returns null after revocation.",
+    inputSchema: { type:"object", properties:{ token:{type:"string"}, shareId:{type:"string"} }, required:["token","shareId"], additionalProperties:false },
+  },
+  {
+    name: "revoke_share",
+    description: "Revoke a consent share as owner. Deletes grantee mirror; auditable.",
+    inputSchema: { type:"object", properties:{ token:{type:"string"}, shareId:{type:"string"} }, required:["token","shareId"], additionalProperties:false },
+  },
+  {
+    name: "verify_revocation",
+    description: "Verify revocation: share record is revoked and grantee can no longer read it.",
+    inputSchema: { type:"object", properties:{ ownerToken:{type:"string"}, granteeToken:{type:"string"}, shareId:{type:"string"} }, required:["ownerToken","granteeToken","shareId"], additionalProperties:false },
+  },
 ] as const;
 
 interface JsonRpcRequest {
@@ -86,7 +118,18 @@ interface JsonRpcRequest {
 export function createMcpServer(pkg: MemoryPackage): {
   handle: (msg: JsonRpcRequest) => Promise<Record<string, unknown> | null>;
 } {
+  const TOOL_NAMES = new Set(MCP_TOOLS.map((t) => t.name));
+  function str(args: Record<string, unknown>, k: string): string {
+    const v = args[k];
+    if (typeof v !== "string" || !v.trim()) throw new Error(`invalid argument: ${k} must be a non-empty string`);
+    return v;
+  }
+  function noExtra(args: Record<string, unknown>, allowed: string[]): void {
+    for (const k of Object.keys(args)) if (!allowed.includes(k)) throw new Error(`invalid argument: unexpected ${k}`);
+  }
   async function callTool(name: string, args: Record<string, unknown>): Promise<unknown> {
+    if (!TOOL_NAMES.has(name as never)) throw new Error(`unknown tool: ${name}`);
+    if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("invalid arguments: object required");
     switch (name) {
       case "list_identities":
         return pkg.listIdentities();
@@ -108,6 +151,31 @@ export function createMcpServer(pkg: MemoryPackage): {
       case "lock":
         pkg.lock(String(args.token ?? ""));
         return { locked: true };
+      case "share_memory": {
+        noExtra(args, ["ownerToken","granteeToken","type","key","granteeHandle","consent","consentDetail"]);
+        if (args.consent !== true) throw new Error("sharing requires explicit consent: pass consent: true");
+        return pkg.shareMemory(str(args,"ownerToken"), str(args,"granteeToken"), {
+          type: str(args,"type") as MemoryType, key: str(args,"key"),
+          granteeHandle: str(args,"granteeHandle"), consent: true,
+          consentDetail: typeof args.consentDetail === "string" ? args.consentDetail : undefined,
+        });
+      }
+      case "list_shares":
+        noExtra(args, ["token"]); return pkg.listShares(str(args,"token"));
+      case "list_shared_with_me":
+        noExtra(args, ["token"]); return pkg.listSharedWithMe(str(args,"token"));
+      case "get_shared_memory":
+        noExtra(args, ["token","shareId"]); return pkg.getSharedMemory(str(args,"token"), str(args,"shareId"));
+      case "revoke_share":
+        noExtra(args, ["token","shareId"]); return pkg.revokeShare(str(args,"token"), str(args,"shareId"));
+      case "verify_revocation": {
+        noExtra(args, ["ownerToken","granteeToken","shareId"]);
+        const shareId = str(args,"shareId");
+        const share = pkg.listShares(str(args,"ownerToken")).find((x) => x.id === shareId) ?? null;
+        const readable = pkg.getSharedMemory(str(args,"granteeToken"), shareId);
+        return { shareId, revoked: Boolean(share?.revokedAt), revokedAt: share?.revokedAt ?? null,
+          granteeCanRead: readable !== null, verified: Boolean(share?.revokedAt) && readable === null };
+      }
       default:
         throw new Error(`unknown tool: ${name}`);
     }
@@ -123,7 +191,7 @@ export function createMcpServer(pkg: MemoryPackage): {
           result: {
             protocolVersion: "2024-11-05",
             capabilities: { tools: {} },
-            serverInfo: { name: "withme-mcp-prototype", version: "0.1.0" },
+            serverInfo: { name: "withme-mcp", version: "0.2.0" },
           },
         };
       }

@@ -62,13 +62,13 @@ describe("mcp adapter prototype (stdio JSON-RPC)", () => {
     try {
       client.send({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
       const init = await client.next();
-      assert.equal(init.result?.serverInfo?.name, "withme-mcp-prototype");
+      assert.equal(init.result?.serverInfo?.name, "withme-mcp");
 
       client.send({ jsonrpc: "2.0", method: "notifications/initialized" });
       client.send({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
       const list = await client.next();
       const names = (list.result?.tools ?? []).map((t) => t.name).sort();
-      assert.deepEqual(names, ["list_identities", "lock", "recall", "remember", "unlock"]);
+      assert.deepEqual(names, ["get_shared_memory","list_identities","list_shared_with_me","list_shares","lock","recall","remember","revoke_share","share_memory","unlock","verify_revocation"]);
 
       client.send({
         jsonrpc: "2.0", id: 3, method: "tools/call",

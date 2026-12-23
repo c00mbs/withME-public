@@ -56,7 +56,7 @@ Full contract and honest limits: [`docs/BIOMETRIC_APPROVAL.md`](docs/BIOMETRIC_A
 - **Resumable workflow engine** — crash-safe, idempotent steps with atomic
   claims, bounded retries, and recovery across multi-writer processes.
 - **Portable interfaces** — TypeScript in-process API, localhost HTTP/JSON
-  adapter (`/v1`–`/v5`), and a stdio JSON-RPC MCP adapter prototype
+  adapter (`/v1`–`/v5`), and a typed permissioned stdio JSON-RPC MCP adapter (inspect-act-verify consent/revocation; see docs/MCP.md)
   (`node dist/src/cli.js mcp`).
 
 ## Who this is for
@@ -254,19 +254,3 @@ request expectations.
 - Bugs: open an issue with reproduction steps and your withME version
 - Security vulnerabilities: report privately — see [`SECURITY.md`](SECURITY.md)
 - Website: [beecome.me](https://www.beecome.me)
-
-## Releases, packages & container
-
-- **Releases:** [github.com/c00mbs/withME-public/releases](https://github.com/c00mbs/withME-public/releases) — latest published release is **v4.5.0** (2026-12-20); see [`CHANGELOG.md`](CHANGELOG.md).
-- **Demo:** [2-minute Loom walkthrough](https://www.loom.com/share/53d0986b12c44c63b627e3fb1ec669b2).
-- **Package:** not published to npm yet — install from source (above). `package.json` already declares `main`, `types`, `bin`, and a `files` allowlist, and `package-lock.json` pins the single runtime dependency (`argon2`).
-- **Container:** `docker build -t withme .` or `docker compose run --rm withme --help`. The image is the local CLI only (local-first; no hosted service), runs as the non-root `node` user. The tag-driven release/GHCR workflow is documented in [`docs/RELEASING.md`](docs/RELEASING.md) (workflow files could not be landed by automation — see that doc).
-- **Config:** [`config.example.json`](config.example.json) with JSON Schema in [`config.schema.json`](config.schema.json). No API key or account is required for local use; never commit a real vault (`*.db`) or `.env` file — both are git-ignored.
-- **Benchmarks:** `npm run build && npm run bench` — method and limits in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md). No benchmark number is quoted without the machine it was measured on.
-
-## Limits (summary)
-
-- Passphrase loss without a recovery kit means the vault cannot be opened — by design; see [`docs/RECOVERY.md`](docs/RECOVERY.md).
-- Hosted sync is a roadmap gate, not a shipped service; see [`docs/HOSTED_SYNC_DECISION.md`](docs/HOSTED_SYNC_DECISION.md).
-- Biometric approval proves an enrolled device approved; WebAuthn does not say whether user verification was fingerprint, face, or PIN. Full limits: [`docs/BIOMETRIC_APPROVAL.md`](docs/BIOMETRIC_APPROVAL.md).
-- Retrieval eval numbers come from a 24-document fictional set ([`docs/EVAL.md`](docs/EVAL.md)) — a regression guard, not a real-world accuracy claim.
