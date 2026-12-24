@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- MCP tool annotations: explicit readOnly/destructive/idempotent/openWorld hints on all 11 tools (M8ven quality suggestion), with annotation tests.
+- M8ven Trust Index: listing claimed, Verified Publisher badge in README, Live Monitored connected (read-only, single repo).
+- Repo hygiene: CodeQL security-extended workflow; package license metadata corrected to proprietary notice; MCP client config example in docs/MCP.md.
 - MCP inspect-act-verify: typed permissioned share/list/get/revoke/verify_revocation tools, explicit consent, fail-closed validation, adversarial consent tests, docs/MCP.md + demo.
 
 ## 4.5.0 — 2026-12-20

@@ -108,6 +108,24 @@ Runtime dependencies: `argon2` only. `onnxruntime-node` is an **optional**
 peer dependency for transformer embeddings — never auto-installed, and the
 package installs and tests cleanly without it.
 
+## Use as an MCP server
+
+After building from source, add withME to any MCP client (stdio):
+
+```json
+{
+  "mcpServers": {
+    "withme": {
+      "command": "node",
+      "args": ["/absolute/path/to/withME-public/dist/src/cli.js", "mcp", "--path", "/absolute/path/to/vault.db"]
+    }
+  }
+}
+```
+
+11 typed, permissioned tools with explicit read-only/destructive/
+idempotent/open-world annotations. Full contract: [docs/MCP.md](docs/MCP.md).
+
 ## Quick start
 
 After building from source as above, import from the built output in your clone:

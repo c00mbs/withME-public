@@ -2,7 +2,7 @@
   "bin": {
     "withme": "dist/src/cli.js"
   },
-  "description": "withME — Wherever I Travel, Have My Everything. User-owned encrypted memory for AI bots and assistants: passphrase + WebAuthn biometric approval for 'hey it's me' unlock, versioned auditable recall, consent sharing with instant revocation, durable workflows, E2E-encrypted sync.",
+  "description": "withME \u2014 Wherever I Travel, Have My Everything. User-owned encrypted memory for AI bots and assistants: passphrase + WebAuthn biometric approval for 'hey it's me' unlock, versioned auditable recall, consent sharing with instant revocation, durable workflows, E2E-encrypted sync.",
   "devDependencies": {
     "@types/node": "^22.20.5",
     "typescript": "^5.9.3",
@@ -11,7 +11,7 @@
   "engines": {
     "node": ">=22"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "dist/src/index.js",
   "name": "withme",
   "scripts": {
@@ -69,5 +69,6 @@
     "SPEC.md",
     "LICENSE",
     "docs"
-  ]
+  ],
+  "mcpName": "io.github.c00mbs/withme"
 }
