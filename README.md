@@ -10,6 +10,7 @@ approval, and be remembered without the platform owning their memory.
 ![Tests](https://img.shields.io/badge/tests-175_passing_6_skipped-brightgreen)
 ![Node](https://img.shields.io/badge/node-%E2%89%A522-339933)
 ![License](https://img.shields.io/badge/license-Proprietary-blue)
+[![M8ven Score](https://m8ven.ai/badge/mcp/c00mbs-withme-public-ye6v9a?v=9acc2b6976a8e3901a43d5dc637fc275)](https://m8ven.ai/mcp/c00mbs-withme-public-ye6v9a?s=readme)
 
 ▶ **Live demo (2 minutes):** [loom.com/share/53d0986b](https://www.loom.com/share/53d0986b12c44c63b627e3fb1ec669b2)
 
