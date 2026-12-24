@@ -318,6 +318,15 @@ Any bot/assistant integrating v1 must implement this exact handshake:
 5. On token expiry, assistant re-prompts — it never retries with a cached passphrase.
 6. On lock / sign-out, assistant calls `lock()` and drops the token.
 
+**MCP surface exception (credential hardening):** over MCP, steps 2–4
+must not put the passphrase or token in tool arguments/results (the
+transcript). The MCP `unlock` tool takes only the handle; the
+passphrase is collected out-of-band (URL-mode elicitation to a one-time
+loopback broker page, or the `withme mcp-unlock` terminal broker) and
+the session token stays server-side bound to the connection. See
+`docs/MCP.md`. The library handshake above remains for direct,
+same-process integration.
+
 The package provides `detectHeyItsMe(text): boolean` — a pure, tested intent
 detector for the phrases “hey it’s me”, “it’s me”, “remember me”, “this is me”
 (case-insensitive, punctuation-tolerant). It is a convenience, not a credential.

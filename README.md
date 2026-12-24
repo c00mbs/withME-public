@@ -124,7 +124,13 @@ After building from source, add withME to any MCP client (stdio):
 ```
 
 11 typed, permissioned tools with explicit read-only/destructive/
-idempotent/open-world annotations. Full contract: [docs/MCP.md](docs/MCP.md).
+idempotent/open-world annotations. `unlock` takes only a handle: the
+passphrase is collected out-of-band (MCP URL elicitation to a one-time
+local broker page, or `withme mcp-unlock` in your own terminal) and the
+session token stays server-side, bound to the connection — neither
+credential ever enters the tool transcript. Legacy passphrase/token tool
+arguments are rejected unless the operator explicitly opts in.
+Full contract: [docs/MCP.md](docs/MCP.md).
 
 ## Quick start
 

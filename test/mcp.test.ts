@@ -81,24 +81,39 @@ describe("mcp adapter prototype (stdio JSON-RPC)", () => {
       assert.equal(byName.get("remember")?.readOnlyHint, false);
       assert.equal(byName.get("revoke_share")?.destructiveHint, true);
 
+      // Unlock by handle only: no passphrase in tool arguments, no token
+      // in the result. This client declares no elicitation, so the
+      // server returns a local socket-broker instruction; the passphrase
+      // is delivered by `withme mcp-unlock` out-of-band.
       client.send({
         jsonrpc: "2.0", id: 3, method: "tools/call",
-        params: { name: "unlock", arguments: { handle: "alice", passphrase: "correct-horse-battery-staple" } },
+        params: { name: "unlock", arguments: { handle: "alice" } },
       });
       const unlockRes = await client.next();
       const unlockText = unlockRes.result?.content?.[0]?.text ?? "{}";
-      const token = (JSON.parse(unlockText) as { token: string }).token;
-      assert.ok(token, "unlock returns a token");
+      const awaiting = JSON.parse(unlockText) as { status?: string; command?: string; token?: string };
+      assert.equal(awaiting.status, "awaiting_local_unlock", unlockText);
+      assert.equal(awaiting.token, undefined, "unlock must never return a bearer token");
+      const socketPath = /--socket (\S+)/.exec(awaiting.command ?? "")?.[1];
+      assert.ok(socketPath, `broker command must name a socket: ${awaiting.command}`);
+      const cliPath = join(__dirname, "..", "src", "cli.js");
+      await new Promise<void>((resolve, reject) => {
+        const unlockChild = spawn("node", [cliPath, "mcp-unlock", "--socket", socketPath as string, "--handle", "alice"],
+          { stdio: ["pipe", "pipe", "pipe"] });
+        unlockChild.on("error", reject);
+        unlockChild.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`mcp-unlock exited ${code}`))));
+        unlockChild.stdin.end("correct-horse-battery-staple\n");
+      });
 
       client.send({
         jsonrpc: "2.0", id: 4, method: "tools/call",
-        params: { name: "remember", arguments: { token, type: "fact", key: "education.school", value: "Cascade State University", source: "user-stated" } },
+        params: { name: "remember", arguments: { handle: "alice", type: "fact", key: "education.school", value: "Cascade State University", source: "user-stated" } },
       });
       await client.next();
 
       client.send({
         jsonrpc: "2.0", id: 5, method: "tools/call",
-        params: { name: "recall", arguments: { token, key: "education.school" } },
+        params: { name: "recall", arguments: { handle: "alice", key: "education.school" } },
       });
       const recallRes = await client.next();
       const recallText = recallRes.result?.content?.[0]?.text ?? "[]";
@@ -106,7 +121,7 @@ describe("mcp adapter prototype (stdio JSON-RPC)", () => {
 
       client.send({
         jsonrpc: "2.0", id: 6, method: "tools/call",
-        params: { name: "lock", arguments: { token } },
+        params: { name: "lock", arguments: { handle: "alice" } },
       });
       const lockRes = await client.next();
       assert.ok((lockRes.result?.content?.[0]?.text ?? "").includes("true"));

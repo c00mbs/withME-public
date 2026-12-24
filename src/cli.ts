@@ -1,10 +1,73 @@
-// CLI for withME: serve, mcp, seed, migrate, calibrate.
+// CLI for withME: serve, mcp, mcp-unlock, seed, migrate, calibrate.
 // Usage:
 //   node dist/src/cli.js serve [--path <vault.db>] [--port <n>]
+//   node dist/src/cli.js mcp [--path <vault.db>]
+//   node dist/src/cli.js mcp-unlock --socket <path> --handle <handle>
 //   node dist/src/cli.js seed  [--path <vault.db>] [--passphrase <p>]
+import { connect } from "node:net";
 import { MemoryPackage } from "./api";
 import { createHttpAdapter } from "./http";
 import { seedDemo } from "../examples/seed-demo";
+
+/** Hidden passphrase prompt: raw-mode TTY read with no echo. Falls back
+ *  to a plain stdin line when piped (tests/automation on the same host). */
+function promptPassphrase(label: string): Promise<string> {
+  return new Promise((resolve) => {
+    if (!process.stdin.isTTY) {
+      let buf = "";
+      process.stdin.setEncoding("utf8");
+      process.stdin.on("data", (c: string) => { buf += c; });
+      process.stdin.on("end", () => resolve(buf.split(/\r?\n/)[0] ?? ""));
+      return;
+    }
+    process.stderr.write(label);
+    process.stdin.setRawMode(true);
+    process.stdin.resume();
+    process.stdin.setEncoding("utf8");
+    let value = "";
+    const onData = (chunk: string) => {
+      for (const ch of chunk) {
+        if (ch === "\r" || ch === "\n") {
+          process.stdin.setRawMode(false);
+          process.stdin.pause();
+          process.stdin.off("data", onData);
+          process.stderr.write("\n");
+          resolve(value);
+          return;
+        }
+        if (ch === "\u0003") { process.stdin.setRawMode(false); process.exit(130); }
+        if (ch === "\u007f" || ch === "\b") value = value.slice(0, -1);
+        else value += ch;
+      }
+    };
+    process.stdin.on("data", onData);
+  });
+}
+
+/** Deliver a passphrase to a waiting MCP unlock broker over its local
+ *  socket. The passphrase is typed here, in the user's terminal, and
+ *  never enters the MCP conversation/transcript. */
+async function mcpUnlock(socketPath: string, handle: string): Promise<void> {
+  const passphrase = await promptPassphrase(`Passphrase for ${handle}: `);
+  if (!passphrase) { console.error("No passphrase entered."); process.exit(1); }
+  const reply = await new Promise<string>((resolve, reject) => {
+    const socket = connect(socketPath);
+    let buf = "";
+    socket.setEncoding("utf8");
+    socket.on("connect", () => socket.write(`${JSON.stringify({ handle, passphrase })}\n`));
+    socket.on("data", (c: string) => { buf += c; });
+    socket.on("end", () => resolve(buf));
+    socket.on("error", reject);
+  });
+  let parsed: { ok?: boolean; message?: string } = {};
+  try { parsed = JSON.parse(reply.trim()) as typeof parsed; } catch { /* fall through */ }
+  if (parsed.ok) {
+    console.log(`Unlocked ${handle}. Session is bound to the MCP connection; no token was exposed.`);
+    return;
+  }
+  console.error(`Unlock failed: ${parsed.message ?? "broker did not accept the passphrase"}`);
+  process.exit(1);
+}
 
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(name);
@@ -31,10 +94,24 @@ async function main(): Promise<void> {
     return;
   }
   if (cmd === "mcp") {
-    // MCP adapter prototype (2026-12-05): stdio JSON-RPC, see src/mcp-server.ts.
+    // MCP adapter: stdio JSON-RPC, see src/mcp-server.ts. Passphrase and
+    // bearer token stay out of tool arguments unless the operator
+    // explicitly passes --allow-legacy-credentials (transcript exposure).
     const path = arg("--path", "./memory.vault.db");
     const { runMcpServer } = await import("./mcp-server");
-    await runMcpServer(path);
+    await runMcpServer(path, {
+      allowLegacyCredentialArgs: process.argv.includes("--allow-legacy-credentials") || undefined,
+    });
+    return;
+  }
+  if (cmd === "mcp-unlock") {
+    const socketPath = arg("--socket", "");
+    const handle = arg("--handle", "");
+    if (!socketPath || !handle) {
+      console.error("Usage: withme mcp-unlock --socket <path> --handle <handle>");
+      process.exit(1);
+    }
+    await mcpUnlock(socketPath, handle);
     return;
   }
   if (cmd === "migrate") {
@@ -59,7 +136,7 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(result, null, 2));
     return;
   }
-  console.log("Usage:\n  withme serve [--path <vault.db>] [--port <n>]\n  withme mcp   [--path <vault.db>]  (prototype MCP adapter over stdio)\n  withme seed  [--path <vault.db>] [--passphrase <p>]\n  withme migrate [--path <vault.db>]\n  withme calibrate [--personas <n>] [--seed <n>]");
+  console.log("Usage:\n  withme serve [--path <vault.db>] [--port <n>]\n  withme mcp   [--path <vault.db>]  (MCP adapter over stdio; passphrase collected out-of-band)\n  withme mcp-unlock --socket <path> --handle <handle>  (type passphrase locally for a waiting MCP unlock)\n  withme seed  [--path <vault.db>] [--passphrase <p>]\n  withme migrate [--path <vault.db>]\n  withme calibrate [--personas <n>] [--seed <n>]");
   process.exit(1);
 }
 
