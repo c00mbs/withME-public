@@ -7,7 +7,7 @@ approval, and be remembered without the platform owning their memory.
 **W**herever **I** **T**ravel, **H**ave **M**y **E**verything.
 
 [![CI](https://github.com/c00mbs/withME-public/actions/workflows/ci.yml/badge.svg)](https://github.com/c00mbs/withME-public/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-175_passing_6_skipped-brightgreen)
+![Tests](https://img.shields.io/badge/tests-180_passing_6_skipped-brightgreen)
 ![Node](https://img.shields.io/badge/node-%E2%89%A522-339933)
 ![License](https://img.shields.io/badge/license-Proprietary-blue)
 [![M8ven Score](https://m8ven.ai/badge/mcp/c00mbs-withme-public-ye6v9a?v=9acc2b6976a8e3901a43d5dc637fc275)](https://m8ven.ai/mcp/c00mbs-withme-public-ye6v9a?s=readme)
@@ -68,7 +68,7 @@ that should remember people with consent. It is not a hosted consumer app
 yet: today it is a local-first TypeScript package for people comfortable
 managing a passphrase and a recovery kit.
 
-**Project status:** active and stable for local use (v4.5.0, 175 passing, 6 skipped (181 total),
+**Project status:** active and stable for local use (v4.5.0 + unreleased MCP credential hardening, 180 passing, 6 skipped (186 total),
 CI green). Roadmap gates before broad consumer release are hosted sync and
 passphrase-loss recovery — see
 [`docs/HOSTED_SYNC_DECISION.md`](docs/HOSTED_SYNC_DECISION.md) and
@@ -230,7 +230,7 @@ Errors are always `{ error: { code, message } }` with the HTTP status from
 
 ```bash
 npm run test:seed        # 21-fact fictional demo user (Alex Mercer / Northstar)
-npm test                 # build + full suite — 181 tests (175 pass, 6 skip)
+npm test                 # build + full suite — 186 tests (180 pass, 6 skip)
 npm run check:release    # version + seed/allowlist consistency
 npm run test:calibrate   # synthetic persona ROC calibration (threshold 0.601)
 npm run download-minilm  # fetch the MiniLM ONNX model (optional)
