@@ -127,7 +127,7 @@ describe("mcp session-bound unlock (no credentials in tool arguments)", () => {
       const unlock = await unlockPromise;
       assert.equal(unlock.err, false, unlock.text);
       assert.equal("token" in (JSON.parse(unlock.text) as object), false);
-      assert.equal((await call(s, "recall", { handle: "alice", key: "none" })).err, false);
+      assert.equal((await call(s, "recall", { handle: "alice", key: "education.school" })).err, false);
       s.close();
     } finally { pkg.close(); cleanupVault(path); }
   });
