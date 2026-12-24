@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.c00mbs/withme",
+  "title": "withME",
+  "description": "Encrypted, user-owned memory for AI assistants. Passphrase never enters the MCP transcript.",
+  "version": "4.6.0",
+  "repository": {
+    "url": "https://github.com/c00mbs/withME-public",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@c00mbs/withme",
+      "version": "4.6.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Run the withME MCP server over stdio"
+        },
+        {
+          "type": "named",
+          "name": "--path",
+          "description": "Path to the local encrypted vault file",
+          "isRequired": false,
+          "default": "./memory.vault.db"
+        }
+      ]
+    }
+  ]
+}

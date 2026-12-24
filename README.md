@@ -68,13 +68,15 @@ that should remember people with consent. It is not a hosted consumer app
 yet: today it is a local-first TypeScript package for people comfortable
 managing a passphrase and a recovery kit.
 
-**Project status:** active and stable for local use (v4.5.0 + unreleased MCP credential hardening, 180 passing, 6 skipped (186 total),
+**Project status:** active and stable for local use (v4.6.0, MCP credential hardening included, 180 passing, 6 skipped (186 total),
 CI green). Roadmap gates before broad consumer release are hosted sync and
 passphrase-loss recovery — see
 [`docs/HOSTED_SYNC_DECISION.md`](docs/HOSTED_SYNC_DECISION.md) and
 [`docs/RECOVERY.md`](docs/RECOVERY.md).
 
 ## Latest release
+
+**v4.6.0** (2026-12-24) ships MCP credential hardening (passphrase and token never enter the MCP transcript), explicit tool annotations on all 11 tools, and npm/MCP Registry packaging. See [`CHANGELOG.md`](CHANGELOG.md).
 
 **v4.5.0** (2026-12-20) ships **biometric approval for “hey it’s me”**:
 passphrase first (no session issued), then a single-use, expiring WebAuthn/
@@ -86,14 +88,21 @@ ES256/384/512 + RS256 + EdDSA signatures, counter/clone checks).
 > **Scope decision (2026-11-16):** v1 is for ALL from the start. Single-user
 > use is one identity in the vault, never a separate code path.
 
-## Install from source
+## Install
 
-withME is not published to npm yet, so it cannot be installed from the npm registry. Clone this repository and build it locally:
+Node.js 22 or newer required (withME uses the built-in `node:sqlite`).
+No database server, API key, or account required for local use.
 
-### Prerequisites
+```bash
+npx -y @c00mbs/withme doctor
+npx -y @c00mbs/withme setup
+```
 
-- Node.js 22 or newer (withME uses the built-in `node:sqlite`)
-- No database server, API key, or account required for local use
+`setup` creates `~/.withme/` and prints a copy-paste MCP client config.
+Runtime dependencies: `argon2` only. `onnxruntime-node` is an **optional**
+peer dependency for transformer embeddings — never auto-installed.
+
+### Install from source
 
 ```bash
 git clone https://github.com/c00mbs/withME-public.git
@@ -104,20 +113,16 @@ npm run check:release
 npm test
 ```
 
-Runtime dependencies: `argon2` only. `onnxruntime-node` is an **optional**
-peer dependency for transformer embeddings — never auto-installed, and the
-package installs and tests cleanly without it.
-
 ## Use as an MCP server
 
-After building from source, add withME to any MCP client (stdio):
+Add withME to any MCP client (stdio):
 
 ```json
 {
   "mcpServers": {
     "withme": {
-      "command": "node",
-      "args": ["/absolute/path/to/withME-public/dist/src/cli.js", "mcp", "--path", "/absolute/path/to/vault.db"]
+      "command": "npx",
+      "args": ["-y", "@c00mbs/withme", "mcp", "--path", "/absolute/path/to/vault.db"]
     }
   }
 }
@@ -134,10 +139,8 @@ Full contract: [docs/MCP.md](docs/MCP.md).
 
 ## Quick start
 
-After building from source as above, import from the built output in your clone:
-
 ```typescript
-import { MemoryPackage } from "./dist/src/index.js";
+import { MemoryPackage } from "@c00mbs/withme";
 
 const pkg = new MemoryPackage({ path: "./my.vault.db" });
 

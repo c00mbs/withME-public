@@ -1,6 +1,6 @@
 # Memory Package — Full Package v4 Specification
 
-**Package:** `withme` · **Version:** 4.5.0 · **Status:** complete
+**Package:** `@c00mbs/withme` · **Version:** 4.6.0 · **Status:** complete
 **Base:** v3.0.0, preserved in full. Every v1 invariant still holds and is still tested (40 v1 tests, all passing in v4).
 **Author context:** Built for Alex Mercer (first seed test user), Founder of Northstar (Your Career Record is a product within Northstar; Northstar name retired).
 **Scope decision (2026-11-16):** v1 is **for ALL from the start** — all users, all AI bots
@@ -1052,4 +1052,4 @@ v2 turns that into a tested, explainable signal (`src/identity.ts`):
 
 ---
 
-*End of SPEC v4.5.0. If a behaviour is not in this document, it is not in withME.*
+*End of SPEC v4.6.0. If a behaviour is not in this document, it is not in withME.*

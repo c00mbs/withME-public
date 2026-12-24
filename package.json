@@ -1,6 +1,7 @@
 {
   "bin": {
-    "withme": "dist/src/cli.js"
+    "withme": "dist/src/cli.js",
+    "withme-mcp": "dist/src/cli.js"
   },
   "description": "withME \u2014 Wherever I Travel, Have My Everything. User-owned encrypted memory for AI bots and assistants: passphrase + WebAuthn biometric approval for 'hey it's me' unlock, versioned auditable recall, consent sharing with instant revocation, durable workflows, E2E-encrypted sync.",
   "devDependencies": {
@@ -13,7 +14,7 @@
   },
   "license": "SEE LICENSE IN LICENSE",
   "main": "dist/src/index.js",
-  "name": "withme",
+  "name": "@c00mbs/withme",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "lint:types": "tsc -p tsconfig.json --noEmit",
@@ -25,11 +26,12 @@
     "download-minilm": "node scripts/download-minilm.mjs",
     "test:transformer": "npm run build && node dist/examples/transformer-demo.js",
     "bench": "node scripts/bench.mjs",
-    "eval:retrieval": "npm run build && node scripts/eval-retrieval.mjs"
+    "eval:retrieval": "npm run build && node scripts/eval-retrieval.mjs",
+    "prepublishOnly": "npm run check:release && npm test"
   },
   "type": "commonjs",
   "types": "dist/src/index.d.ts",
-  "version": "4.5.0",
+  "version": "4.6.0",
   "dependencies": {
     "argon2": "^0.41.1"
   },
@@ -68,7 +70,20 @@
     "CHANGELOG.md",
     "SPEC.md",
     "LICENSE",
-    "docs"
+    "docs",
+    "server.json"
   ],
-  "mcpName": "io.github.c00mbs/withme"
+  "mcpName": "io.github.c00mbs/withme",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "sideEffects": false
 }

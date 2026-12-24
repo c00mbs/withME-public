@@ -5,6 +5,9 @@
 //   node dist/src/cli.js mcp-unlock --socket <path> --handle <handle>
 //   node dist/src/cli.js seed  [--path <vault.db>] [--passphrase <p>]
 import { connect } from "node:net";
+import { existsSync, mkdirSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { MemoryPackage } from "./api";
 import { createHttpAdapter } from "./http";
 import { seedDemo } from "../examples/seed-demo";
@@ -75,14 +78,34 @@ function arg(name: string, fallback: string): string {
 }
 
 async function main(): Promise<void> {
-  const cmd = process.argv[2] ?? "help";
+  const cmd = (process.argv[1] ?? "").includes("withme-mcp") && !process.argv[2] ? "mcp" : (process.argv[2] ?? "help");
+
+  if (cmd === "doctor") {
+    const major = Number(process.versions.node.split(".")[0]);
+    const vault = arg("--path", join(homedir(), ".withme", "vault.db"));
+    console.log(`withME doctor`);
+    console.log(`  node: ${process.versions.node} ${major >= 22 ? "OK" : "FAIL — Node >=22 required"}`);
+    console.log(`  vault: ${vault} (${existsSync(vault) ? "exists" : "not created yet — created on first identity"})`);
+    console.log(`  mcp: run 'withme setup' for a copy-paste MCP client config`);
+    process.exit(major >= 22 ? 0 : 1);
+  }
+  if (cmd === "setup") {
+    const dir = join(homedir(), ".withme");
+    mkdirSync(dir, { recursive: true });
+    const vault = join(dir, "vault.db");
+    console.log(`withME setup — vault directory ready: ${dir}`);
+    console.log("Add this to your MCP client config (Claude Desktop/Code, Cursor, VS Code):\n");
+    console.log(JSON.stringify({ mcpServers: { withme: { command: "npx", args: ["-y", "@c00mbs/withme", "mcp", "--path", vault] } } }, null, 2));
+    console.log("\nThen ask your assistant to list identities and unlock — your passphrase is collected locally, never in the chat transcript.");
+    return;
+  }
   if (cmd === "serve") {
     const path = arg("--path", "./memory.vault.db");
     const port = Number(arg("--port", "0"));
     const pkg = new MemoryPackage({ path });
     const adapter = createHttpAdapter({ pkg, port });
     const { host, port: actual } = await adapter.listen();
-    console.log(`withME v4.5.0 listening on http://${host}:${actual} (vault: ${path})`);
+    console.log(`withME v4.6.0 listening on http://${host}:${actual} (vault: ${path})`);
     console.log("Endpoints: GET /health, /v1 identities/unlock/remember/recall, /v5 webauthn + hey-its-me biometric approval");
     const shutdown = async () => {
       await adapter.close();
@@ -136,7 +159,7 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(result, null, 2));
     return;
   }
-  console.log("Usage:\n  withme serve [--path <vault.db>] [--port <n>]\n  withme mcp   [--path <vault.db>]  (MCP adapter over stdio; passphrase collected out-of-band)\n  withme mcp-unlock --socket <path> --handle <handle>  (type passphrase locally for a waiting MCP unlock)\n  withme seed  [--path <vault.db>] [--passphrase <p>]\n  withme migrate [--path <vault.db>]\n  withme calibrate [--personas <n>] [--seed <n>]");
+  console.log("Usage:\n  withme setup  (create ~/.withme, print MCP client config)\n  withme doctor [--path <vault.db>]\n  withme serve [--path <vault.db>] [--port <n>]\n  withme mcp   [--path <vault.db>]  (MCP adapter over stdio; passphrase collected out-of-band)\n  withme mcp-unlock --socket <path> --handle <handle>  (type passphrase locally for a waiting MCP unlock)\n  withme seed  [--path <vault.db>] [--passphrase <p>]\n  withme migrate [--path <vault.db>]\n  withme calibrate [--personas <n>] [--seed <n>]");
   process.exit(1);
 }
 

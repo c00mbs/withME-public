@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 4.6.0 — 2026-12-24
+
+- npm + MCP Registry packaging: scoped package `@c00mbs/withme`, `withme`/`withme-mcp` bins, `exports` map, `prepublishOnly` release check + tests, `server.json` matching `mcpName` (`io.github.c00mbs/withme`), `withme setup`/`withme doctor` commands, npx install docs.
 - MCP credential hardening (premium #1): passphrase and bearer token removed from ordinary MCP tool arguments/results. `unlock({handle})` collects the passphrase out-of-band — MCP URL-mode elicitation to a one-time loopback broker page when the client supports it, otherwise a local socket broker completed with `withme mcp-unlock` in the user's terminal (hidden prompt). Sessions are held server-side bound to the MCP connection per handle; tools select by `handle`/`ownerHandle`/`granteeHandle`. Legacy `passphrase`/`token` arguments are rejected by default and require explicit operator opt-in (`WITHME_MCP_ALLOW_LEGACY_CREDENTIALS=1` / `--allow-legacy-credentials`) with transcript-exposure warning in docs/MCP.md. Per-handle unlock rate limiting with exponential lockout (5 failures/10min → 30s doubling, 15min cap). New `test/mcp-unlock.test.ts`; consent + stdio MCP tests moved to session-bound flow. Honest limits documented in docs/MCP.md.
 - MCP tool annotations: explicit readOnly/destructive/idempotent/openWorld hints on all 11 tools (M8ven quality suggestion), with annotation tests.
 - M8ven Trust Index: listing claimed, Verified Publisher badge in README, Live Monitored connected (read-only, single repo).

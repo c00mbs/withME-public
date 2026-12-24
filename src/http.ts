@@ -87,7 +87,7 @@ export function createHttpAdapter(opts: HttpAdapterOptions) {
     const method = req.method ?? "GET";
 
     if (method === "GET" && path === "/health") {
-      sendJson(res, 200, { ok: true, package: "withme", version: "4.5.0" });
+      sendJson(res, 200, { ok: true, package: "withme", version: "4.6.0" });
       return;
     }
 
