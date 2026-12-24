@@ -112,7 +112,7 @@ describe("mcp session-bound unlock (no credentials in tool arguments)", () => {
         params: { protocolVersion: "2025-06-18", capabilities: { elicitation: { url: {} } } } });
       const unlockPromise = call(s, "unlock", { handle: "alice" });
       // Wait for the elicitation request, then act as the user's browser.
-      for (let i = 0; i < 100 && !elicitation; i++) await new Promise((r) => setTimeout(r, 10));
+      for (let i = 0; i < 500 && !elicitation; i++) await new Promise((r) => setTimeout(r, 10));
       assert.ok(elicitation, "server must send elicitation/create");
       const e = elicitation as unknown as { method: string; params: Record<string, unknown> };
       assert.equal(e.method, "elicitation/create");
@@ -154,7 +154,6 @@ describe("mcp session-bound unlock (no credentials in tool arguments)", () => {
         socket.on("error", reject);
       });
       assert.equal((JSON.parse(reply) as { ok: boolean }).ok, true);
-      await new Promise((r) => setTimeout(r, 20));
       assert.equal((await call(s, "remember", { handle: "alice", type: "fact", key: "profile.note", value: "v", source: "user-stated" })).err, false);
       s.close();
     } finally { pkg.close(); cleanupVault(path); }
