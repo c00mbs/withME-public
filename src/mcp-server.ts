@@ -23,11 +23,13 @@ export const MCP_TOOLS = [
   {
     name: "list_identities",
     description: "List the identities (handle + display name) in this withME vault. No values are returned.",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
     name: "unlock",
     description: "Unlock an identity with handle + passphrase. Returns a short-lived token for remember/recall/lock. Recognition can never substitute for this.",
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: { handle: { type: "string" }, passphrase: { type: "string" } },
@@ -38,6 +40,7 @@ export const MCP_TOOLS = [
   {
     name: "remember",
     description: "Remember a memory for the unlocked identity.",
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -54,6 +57,7 @@ export const MCP_TOOLS = [
   {
     name: "recall",
     description: "Recall memories for the unlocked identity (deterministic, explainable scoring).",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: {
@@ -69,6 +73,7 @@ export const MCP_TOOLS = [
   {
     name: "lock",
     description: "Lock an unlock token, discarding its in-memory keys.",
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
       properties: { token: { type: "string" } },
@@ -79,31 +84,37 @@ export const MCP_TOOLS = [
   {
     name: "share_memory",
     description: "Share one memory with a named grantee. Requires owner + grantee unlock tokens and explicit consent:true. No consent, no share.",
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: { type:"object", properties:{ ownerToken:{type:"string"}, granteeToken:{type:"string"}, type:{type:"string",enum:["fact","preference","commitment","correction"]}, key:{type:"string"}, granteeHandle:{type:"string"}, consent:{type:"boolean",enum:[true]}, consentDetail:{type:"string"} }, required:["ownerToken","granteeToken","type","key","granteeHandle","consent"], additionalProperties:false },
   },
   {
     name: "list_shares",
     description: "Inspect consent shares granted by the unlocked owner (inspect step).",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type:"object", properties:{ token:{type:"string"} }, required:["token"], additionalProperties:false },
   },
   {
     name: "list_shared_with_me",
     description: "Inspect consent shares granted to the unlocked grantee.",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type:"object", properties:{ token:{type:"string"} }, required:["token"], additionalProperties:false },
   },
   {
     name: "get_shared_memory",
     description: "Verify/read a shared memory as grantee. Returns null after revocation.",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type:"object", properties:{ token:{type:"string"}, shareId:{type:"string"} }, required:["token","shareId"], additionalProperties:false },
   },
   {
     name: "revoke_share",
     description: "Revoke a consent share as owner. Deletes grantee mirror; auditable.",
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: { type:"object", properties:{ token:{type:"string"}, shareId:{type:"string"} }, required:["token","shareId"], additionalProperties:false },
   },
   {
     name: "verify_revocation",
     description: "Verify revocation: share record is revoked and grantee can no longer read it.",
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: { type:"object", properties:{ ownerToken:{type:"string"}, granteeToken:{type:"string"}, shareId:{type:"string"} }, required:["ownerToken","granteeToken","shareId"], additionalProperties:false },
   },
 ] as const;

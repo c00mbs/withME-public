@@ -9,7 +9,7 @@ import { cleanupVault, makePkg, makeUnlocked, tmpVault } from "./helpers";
 
 interface RpcResponse {
   id?: number;
-  result?: { content?: Array<{ text: string }>; tools?: Array<{ name: string }>; serverInfo?: { name: string } };
+  result?: { content?: Array<{ text: string }>; tools?: Array<{ name: string; annotations?: Record<string, unknown> }>; serverInfo?: { name: string } };
   error?: { message: string };
 }
 
@@ -69,6 +69,17 @@ describe("mcp adapter prototype (stdio JSON-RPC)", () => {
       const list = await client.next();
       const names = (list.result?.tools ?? []).map((t) => t.name).sort();
       assert.deepEqual(names, ["get_shared_memory","list_identities","list_shared_with_me","list_shares","lock","recall","remember","revoke_share","share_memory","unlock","verify_revocation"]);
+      // Every tool carries explicit MCP annotations (M8ven/OpenAI directory requirement).
+      for (const tool of list.result?.tools ?? []) {
+        for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]) {
+          assert.equal(typeof tool.annotations?.[hint], "boolean", `${tool.name} missing boolean ${hint}`);
+        }
+        assert.equal(tool.annotations?.openWorldHint, false, `${tool.name} is local-vault only`);
+      }
+      const byName = new Map((list.result?.tools ?? []).map((t) => [t.name, t.annotations]));
+      assert.equal(byName.get("recall")?.readOnlyHint, true);
+      assert.equal(byName.get("remember")?.readOnlyHint, false);
+      assert.equal(byName.get("revoke_share")?.destructiveHint, true);
 
       client.send({
         jsonrpc: "2.0", id: 3, method: "tools/call",
