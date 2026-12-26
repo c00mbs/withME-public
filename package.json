@@ -6,7 +6,7 @@
   "description": "withME \u2014 Wherever I Travel, Have My Everything. User-owned encrypted memory for AI bots and assistants: passphrase + WebAuthn biometric approval for 'hey it's me' unlock, versioned auditable recall, consent sharing with instant revocation, durable workflows, E2E-encrypted sync.",
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "typescript": "^5.9.3",
+    "typescript": "^7.1.2",
     "onnxruntime-node": "^1.31.1"
   },
   "engines": {
